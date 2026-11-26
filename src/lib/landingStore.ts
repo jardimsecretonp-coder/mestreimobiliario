@@ -38,6 +38,15 @@ export interface LandingTexts {
   feature3CoverUrl?: string;
   scrollVideoUrl?: string;
   storeEnabled?: boolean;
+  instructorName?: string;
+  instructorTitle?: string;
+  instructorBio?: string;
+  instructorBio2?: string;
+  instructorPhotoUrl?: string;
+  instructorStat1Number?: string;
+  instructorStat1Label?: string;
+  instructorStat2Number?: string;
+  instructorStat2Label?: string;
 }
 
 export const defaultTexts: LandingTexts = {
@@ -76,7 +85,16 @@ export const defaultTexts: LandingTexts = {
   feature2CoverUrl: "",
   feature3CoverUrl: "",
   scrollVideoUrl: "",
-  storeEnabled: true
+  storeEnabled: true,
+  instructorName: "William Balduino",
+  instructorTitle: "Mentor Oficial",
+  instructorBio: "Especialista em vendas imobiliárias de alto padrão e formação de corretores de alta performance. Com anos de experiência prática no mercado imobiliário, William Balduino desenvolveu o método definitivo para transformar corretores iniciantes e experientes em verdadeiras máquinas de fechamento.",
+  instructorBio2: "Sua missão com o Mestre Imobiliário é revelar os segredos da prospecção ativa, contorno de objeções intransigentes e construção de uma carteira de clientes altamente lucrativa.",
+  instructorPhotoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+  instructorStat1Number: "+10 Anos",
+  instructorStat1Label: "De experiência no mercado imobiliário",
+  instructorStat2Number: "Milhares",
+  instructorStat2Label: "De corretores capacitados em todo o Brasil"
 };
 
 export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): LandingTexts => {

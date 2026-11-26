@@ -369,8 +369,8 @@ export default function LandingPage() {
               <div className="absolute -inset-4 bg-blue-500/10 rounded-3xl blur-xl"></div>
               <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-900">
                 <img 
-                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80" 
-                  alt="Professor William Ballduino - Mestre Imobiliário" 
+                  src={texts?.instructorPhotoUrl || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"} 
+                  alt={texts?.instructorName || "Professor William Balduino - Mestre Imobiliário"} 
                   loading="lazy" 
                   decoding="async"
                   className="w-full h-full object-cover"
@@ -379,25 +379,27 @@ export default function LandingPage() {
             </div>
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-400 mb-6 uppercase tracking-wider">
-                Mentor Oficial
+                {texts?.instructorTitle || "Mentor Oficial"}
               </div>
               <h2 className="text-3xl md:text-5xl font-serif font-bold mb-6 text-white">
-                Quem é William Ballduino?
+                Quem é {texts?.instructorName || "William Balduino"}?
               </h2>
               <p className="text-lg text-zinc-300 leading-relaxed mb-6">
-                Especialista em vendas imobiliárias de alto padrão e formação de corretores de alta performance. Com anos de experiência prática no mercado imobiliário, William Ballduino desenvolveu o método definitivo para transformar corretores iniciantes e experientes em verdadeiras máquinas de fechamento.
+                {texts?.instructorBio || "Especialista em vendas imobiliárias de alto padrão e formação de corretores de alta performance. Com anos de experiência prática no mercado imobiliário, William Balduino desenvolveu o método definitivo para transformar corretores iniciantes e experientes em verdadeiras máquinas de fechamento."}
               </p>
-              <p className="text-zinc-400 leading-relaxed mb-8">
-                Sua missão com o <strong className="text-white">Mestre Imobiliário</strong> é revelar os segredos da prospecção ativa, contorno de objeções intransigentes e construção de uma carteira de clientes altamente lucrativa.
-              </p>
+              {texts?.instructorBio2 && (
+                <p className="text-zinc-400 leading-relaxed mb-8">
+                  {texts.instructorBio2}
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-6 pt-6 border-t border-zinc-800">
                 <div>
-                  <h4 className="text-3xl font-bold text-blue-400 mb-1">+10 Anos</h4>
-                  <p className="text-sm text-zinc-400">De experiência no mercado imobiliário</p>
+                  <h4 className="text-3xl font-bold text-blue-400 mb-1">{texts?.instructorStat1Number || "+10 Anos"}</h4>
+                  <p className="text-sm text-zinc-400">{texts?.instructorStat1Label || "De experiência no mercado imobiliário"}</p>
                 </div>
                 <div>
-                  <h4 className="text-3xl font-bold text-blue-400 mb-1">Milhares</h4>
-                  <p className="text-sm text-zinc-400">De corretores capacitados em todo o Brasil</p>
+                  <h4 className="text-3xl font-bold text-blue-400 mb-1">{texts?.instructorStat2Number || "Milhares"}</h4>
+                  <p className="text-sm text-zinc-400">{texts?.instructorStat2Label || "De corretores capacitados em todo o Brasil"}</p>
                 </div>
               </div>
             </div>

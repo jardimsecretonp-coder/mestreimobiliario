@@ -24,6 +24,7 @@ export default function LandingPageAdmin() {
   const feature1Input = useRef<HTMLInputElement>(null);
   const feature2Input = useRef<HTMLInputElement>(null);
   const feature3Input = useRef<HTMLInputElement>(null);
+  const instructorPhotoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setTexts(getTexts());
@@ -129,6 +130,21 @@ export default function LandingPageAdmin() {
     } catch (error) {
       console.error("Upload error:", error);
       setSaveMessage('Erro ao enviar foto.');
+    } finally {
+      setTimeout(() => setSaveMessage(''), 5000);
+    }
+  };
+
+  const handleInstructorPhotoUpload = async (file: File) => {
+    if (!texts) return;
+    setSaveMessage('Enviando foto do instrutor...');
+    try {
+      const downloadURL = await uploadLessonMedia(file, 'covers');
+      setTexts({ ...texts, instructorPhotoUrl: downloadURL });
+      setSaveMessage('Foto do instrutor carregada! Clique em Salvar Alterações.');
+    } catch (error) {
+      console.error(error);
+      setSaveMessage('Erro ao enviar foto do instrutor.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -476,7 +492,120 @@ export default function LandingPageAdmin() {
           </div>
         </div>
       </div>
-      
+
+      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden mb-8 shadow-sm">
+        <div className="p-6 border-b border-zinc-200 bg-zinc-50">
+          <h2 className="font-bold text-zinc-800">Seção Quem é o Instrutor (William Balduino)</h2>
+          <p className="text-sm text-zinc-500 mt-1">Personalize a foto, nome, biografia e estatísticas do instrutor exibidas na landing page.</p>
+        </div>
+        <div className="p-6 space-y-6">
+          <div className="grid md:grid-cols-3 gap-6 items-center">
+            <div className="md:col-span-1">
+              <label className="block text-sm font-medium text-zinc-700 mb-2">Foto do Instrutor</label>
+              {texts.instructorPhotoUrl && (
+                <div className="w-full aspect-[4/5] rounded-xl overflow-hidden border border-zinc-200 mb-3 shadow-sm relative">
+                  <img src={texts.instructorPhotoUrl} alt="Instrutor" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <button
+                onClick={() => instructorPhotoInput.current?.click()}
+                className="flex items-center justify-center gap-2 w-full py-2.5 border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg transition-colors text-sm font-medium cursor-pointer"
+              >
+                <ImageIcon className="w-4 h-4" /> Mudar Foto
+              </button>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                ref={instructorPhotoInput}
+                onChange={(e) => e.target.files?.[0] && handleInstructorPhotoUpload(e.target.files[0])}
+              />
+            </div>
+            <div className="md:col-span-2 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 mb-1">Nome do Instrutor</label>
+                <input
+                  type="text"
+                  name="instructorName"
+                  value={texts.instructorName || ''}
+                  onChange={handleChange}
+                  className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 mb-1">Título / Cargo</label>
+                <input
+                  type="text"
+                  name="instructorTitle"
+                  value={texts.instructorTitle || ''}
+                  onChange={handleChange}
+                  className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 mb-1">Biografia (Parágrafo 1)</label>
+                <textarea
+                  name="instructorBio"
+                  value={texts.instructorBio || ''}
+                  onChange={handleChange}
+                  rows={3}
+                  className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 mb-1">Biografia (Parágrafo 2)</label>
+                <textarea
+                  name="instructorBio2"
+                  value={texts.instructorBio2 || ''}
+                  onChange={handleChange}
+                  rows={2}
+                  className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 pt-4 border-t border-zinc-200">
+            <div>
+              <label className="block text-sm font-medium text-zinc-700 mb-1">Estatística 1 (Número)</label>
+              <input
+                type="text"
+                name="instructorStat1Number"
+                value={texts.instructorStat1Number || ''}
+                onChange={handleChange}
+                className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 mb-2"
+              />
+              <label className="block text-sm font-medium text-zinc-700 mb-1">Estatística 1 (Rótulo)</label>
+              <input
+                type="text"
+                name="instructorStat1Label"
+                value={texts.instructorStat1Label || ''}
+                onChange={handleChange}
+                className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-zinc-700 mb-1">Estatística 2 (Número)</label>
+              <input
+                type="text"
+                name="instructorStat2Number"
+                value={texts.instructorStat2Number || ''}
+                onChange={handleChange}
+                className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 mb-2"
+              />
+              <label className="block text-sm font-medium text-zinc-700 mb-1">Estatística 2 (Rótulo)</label>
+              <input
+                type="text"
+                name="instructorStat2Label"
+                value={texts.instructorStat2Label || ''}
+                onChange={handleChange}
+                className="w-full border border-zinc-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden mb-8 shadow-sm">
         <div className="p-6 border-b border-zinc-200 bg-zinc-50">
           <h2 className="font-bold text-zinc-800">Capas dos Módulos (Estilo Netflix)</h2>
