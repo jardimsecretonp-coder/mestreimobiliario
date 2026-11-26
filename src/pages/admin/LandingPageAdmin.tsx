@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { saveTexts, getTexts, fetchTexts, subscribeToTexts, LandingTexts } from '../../lib/landingStore';
 import { storage } from '../../lib/firebase';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { uploadLessonMedia } from '../../lib/uploadService';
+import { uploadLessonMedia, compressImageToDataUrl } from '../../lib/uploadService';
 import { Save, CheckCircle2, Link as LinkIcon, UploadCloud, Loader2, Image as ImageIcon } from 'lucide-react';
 import { mockModules } from '../../data/mock';
 
@@ -100,10 +100,15 @@ export default function LandingPageAdmin() {
 
   const handleVslCoverUpload = async (file: File) => {
     if (!texts) return;
-    
     setSaveMessage('Enviando capa do VSL...');
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers');
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Cloud upload failed, using local compression:', err);
+        downloadURL = await compressImageToDataUrl(file, 960, 0.75);
+      }
       setTexts({ ...texts, vslCoverUrl: downloadURL });
       setSaveMessage('Capa carregada! Não esqueça de clicar em Salvar Alterações.');
     } catch (error) {
@@ -116,10 +121,15 @@ export default function LandingPageAdmin() {
 
   const handleFeatureCoverUpload = async (file: File, featureNumber: 1 | 2 | 3) => {
     if (!texts) return;
-    
     setSaveMessage(`Enviando foto do tópico ${featureNumber}...`);
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers');
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Cloud upload failed, using local compression:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const newTexts = { ...texts };
       if (featureNumber === 1) newTexts.feature1CoverUrl = downloadURL;
       if (featureNumber === 2) newTexts.feature2CoverUrl = downloadURL;
@@ -139,7 +149,13 @@ export default function LandingPageAdmin() {
     if (!texts) return;
     setSaveMessage('Enviando foto do instrutor...');
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers');
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Cloud upload failed, using local compression:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       setTexts({ ...texts, instructorPhotoUrl: downloadURL });
       setSaveMessage('Foto do instrutor carregada! Clique em Salvar Alterações.');
     } catch (error) {
@@ -152,12 +168,17 @@ export default function LandingPageAdmin() {
 
   const handleImageUpload = async (file: File, moduleId: string) => {
     if (!texts) return;
-    
     setUploadingModuleId(moduleId);
     setSaveMessage('Enviando capa do módulo...');
     
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers');
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Cloud upload failed, using local compression:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const mKey = moduleId.startsWith('mod-') ? moduleId.replace('mod-', 'm') : moduleId;
       const modKey = moduleId.startsWith('m') && !moduleId.startsWith('mod-') ? moduleId.replace('m', 'mod-') : moduleId;
       
