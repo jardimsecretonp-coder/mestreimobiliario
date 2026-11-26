@@ -214,7 +214,7 @@ export default function LandingPage() {
               {texts?.vslCoverUrl && (
                 <img 
                   src={optimizeImgUrl(texts.vslCoverUrl, 960, 80)} 
-                  alt="Apresentação do Curso Mestre Abelheiro de Meliponicultura e Abelhas Sem Ferrão" 
+                  alt="Apresentação do Curso Mestre Imobiliário para Corretores" 
                   loading="eager"
                   decoding="async"
                   {...({ fetchpriority: "high" } as any)}
