@@ -1,0 +1,11 @@
+export * from './types';
+export * from './affiliateTracker';
+export * from './affiliateService';
+export * from './hooks/useAffiliateAuth';
+export { AffiliateLinkCard } from './components/AffiliateLinkCard';
+export { AffiliateStatsCards } from './components/AffiliateStatsCards';
+export { AffiliateLeadsTable } from './components/AffiliateLeadsTable';
+export { AffiliateModalForm } from './components/AffiliateModalForm';
+export { default as AffiliateDashboard } from './pages/AffiliateDashboard';
+export { default as AffiliateLogin } from './pages/AffiliateLogin';
+export { default as AdminAffiliatesPage } from './pages/AdminAffiliatesPage';

@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Aulas do curso: visíveis para todos os membros e administradores
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Módulos do curso
+    match /modules/{moduleId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Cursos
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Produtos da loja
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Leads (Lista de espera e pré-cadastro)
+    match /leads/{leadId} {
+      allow read, write: if true;
+    }
+
+    // Alunos e usuários
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    // Administradores
+    match /admins/{userId} {
+      allow read, write: if true;
+    }
+
+    // Pedidos e transações
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+
+    // Configurações (Pixel, etc.)
+    match /settings/{settingId} {
+      allow read, write: if true;
+    }
+
+    // Configurações da Landing Page
+    match /config/{configId} {
+      allow read, write: if true;
+    }
+
+    // Espécies de abelhas
+    match /species/{speciesId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Afiliados (Programa de parceiros)
+    match /affiliates/{affiliateId} {
+      allow read, write: if true;
+    }
+
+    // Cliques de Afiliados (Rastreamento de métricas)
+    match /affiliateClicks/{clickId} {
+      allow read, write: if true;
+    }
+
+    // Test de conexão
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Robots.txt for Mestre Abelheiro - Escola de Meliponicultura
+User-agent: *
+Allow: /
+Allow: /loja
+Allow: /landing
+Allow: /login
+Disallow: /admin
+Disallow: /admin/
+Disallow: /members
+Disallow: /members/
+Disallow: /membros
+Disallow: /membros/
+
+# Host & Sitemap
+Host: https://www.mestreabelheiro.com.br
+Sitemap: https://www.mestreabelheiro.com.br/sitemap.xml

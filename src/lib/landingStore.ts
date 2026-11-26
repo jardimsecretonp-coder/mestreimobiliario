@@ -1,0 +1,150 @@
+const DB_NAME = 'LandingPageDB';
+const STORE_NAME = 'assets';
+
+// Initialize IndexedDB
+export const initDB = (): Promise<IDBDatabase> => {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = (e) => {
+      const db = (e.target as IDBOpenDBRequest).result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+};
+
+import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { db } from './firebase';
+
+// Interface for Landing Page texts
+export interface LandingTexts {
+  heroLeadTitle?: string;
+  heroLeadSubtitle?: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  priceDe: string;
+  pricePor: string;
+  priceAvista: string;
+  ctaText: string;
+  videoBackgroundUrl: string;
+  vslVideoUrl: string;
+  vslCoverUrl?: string;
+  moduleCovers?: Record<string, string>;
+  feature1CoverUrl?: string;
+  feature2CoverUrl?: string;
+  feature3CoverUrl?: string;
+  scrollVideoUrl?: string;
+  storeEnabled?: boolean;
+}
+
+export const defaultTexts: LandingTexts = {
+  heroLeadTitle: "O Método Definitivo para Corretores de Alta Performance",
+  heroLeadSubtitle: "Domine a prospecção ativa, técnicas avançadas de negociação, fechamento de alto padrão e venda de imóveis com consistência.",
+  heroTitle: "Aprenda como você assiste às suas séries favoritas.",
+  heroSubtitle: "Você entra, escolhe uma aula e continua exatamente de onde parou.",
+  priceDe: "De R$ 997,00",
+  pricePor: "R$ 29,70",
+  priceAvista: "ou R$ 297,00 à vista",
+  ctaText: "QUERO SER UM MESTRE IMOBILIÁRIO",
+  videoBackgroundUrl: "",
+  vslVideoUrl: "",
+  vslCoverUrl: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+  moduleCovers: {
+    "m1": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
+    "mod-1": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
+    "m2": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
+    "mod-2": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
+    "m3": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+    "mod-3": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+    "m4": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+    "mod-4": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+    "m5": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
+    "mod-5": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
+    "m6": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80",
+    "mod-6": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80",
+    "m7": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+    "mod-7": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+    "m8": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
+    "mod-8": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
+    "m9": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
+    "mod-9": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80"
+  },
+  feature1CoverUrl: "",
+  feature2CoverUrl: "",
+  feature3CoverUrl: "",
+  scrollVideoUrl: "",
+  storeEnabled: true
+};
+
+export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): LandingTexts => {
+  if (!texts) return defaultTexts;
+
+  return {
+    ...defaultTexts,
+    ...texts,
+    vslCoverUrl: texts.vslCoverUrl || defaultTexts.vslCoverUrl,
+    moduleCovers: {
+      ...defaultTexts.moduleCovers,
+      ...(texts.moduleCovers || {})
+    },
+    storeEnabled: texts.storeEnabled !== false
+  };
+};
+
+// Save texts to Firestore
+export const saveTexts = async (texts: LandingTexts) => {
+  try {
+    const clean = sanitizeLandingTexts(texts);
+    await setDoc(doc(db, 'config', 'main'), clean);
+    // Also save locally for fast boot
+    localStorage.setItem('landingTexts', JSON.stringify(clean));
+  } catch(e) {
+    console.error('Failed to save to Firestore', e);
+    throw e;
+  }
+};
+
+// Get texts from localStorage (for instant initial render)
+export const getTexts = (): LandingTexts => {
+  const stored = localStorage.getItem('landingTexts');
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      return sanitizeLandingTexts(parsed);
+    } catch (e) {
+      return defaultTexts;
+    }
+  }
+  return defaultTexts;
+};
+
+// Fetch from Firestore
+export const fetchTexts = async (): Promise<LandingTexts> => {
+  try {
+    const docRef = doc(db, 'config', 'main');
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      const data = docSnap.data() as LandingTexts;
+      const sanitized = sanitizeLandingTexts(data);
+      localStorage.setItem('landingTexts', JSON.stringify(sanitized));
+      return sanitized;
+    }
+  } catch (e) {
+    console.error('Failed to fetch from Firestore', e);
+  }
+  return getTexts();
+};
+
+export const subscribeToTexts = (callback: (texts: LandingTexts) => void) => {
+  return onSnapshot(doc(db, 'config', 'main'), (docSnap) => {
+    if (docSnap.exists()) {
+      const data = docSnap.data() as LandingTexts;
+      const sanitized = sanitizeLandingTexts(data);
+      localStorage.setItem('landingTexts', JSON.stringify(sanitized));
+      callback(sanitized);
+    }
+  });
+};

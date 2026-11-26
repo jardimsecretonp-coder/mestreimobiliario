@@ -1,0 +1,8 @@
+{
+  "name": "Mestre Imobiliário",
+  "description": "Treinamento definitivo para Corretores de Alta Performance no Mercado Imobiliário",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
