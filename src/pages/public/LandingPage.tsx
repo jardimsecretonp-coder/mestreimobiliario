@@ -4,7 +4,7 @@ import {
   Play, Pause, Volume2, VolumeX, ShieldCheck, Check, Star, ChevronRight, 
   ArrowRight, Award, BookOpen, Users, Clock, Sparkles, CheckCircle2, Hexagon, X, Menu
 } from 'lucide-react';
-import { getTexts, LandingTexts, subscribeToTexts } from '../../lib/landingStore';
+import { getTexts, fetchTexts, LandingTexts, subscribeToTexts } from '../../lib/landingStore';
 import { mockModules, mockTestimonials, Module, Testimonial } from '../../data/mock';
 import { PreRegisterModal } from '../../components/PreRegisterModal';
 import { AsaasCheckoutModal } from '../../components/AsaasCheckoutModal';
@@ -58,6 +58,15 @@ export default function LandingPage() {
     setVideoUrl(loadedTexts.videoBackgroundUrl || '');
     setVslVideoUrl(loadedTexts.vslVideoUrl || '');
     
+    // Fetch fresh from Firestore immediately for mobile/other devices
+    fetchTexts().then(freshTexts => {
+      if (freshTexts) {
+        setTexts(freshTexts);
+        setVideoUrl(freshTexts.videoBackgroundUrl || '');
+        setVslVideoUrl(freshTexts.vslVideoUrl || '');
+      }
+    }).catch(() => {});
+
     // Subscribe to Firestore updates
     const unsubscribe = subscribeToTexts((updatedTexts) => {
       setTexts(updatedTexts);
