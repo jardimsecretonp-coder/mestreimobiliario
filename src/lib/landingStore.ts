@@ -157,12 +157,18 @@ export const fetchTexts = async (): Promise<LandingTexts> => {
 };
 
 export const subscribeToTexts = (callback: (texts: LandingTexts) => void) => {
-  return onSnapshot(doc(db, 'config', 'main'), (docSnap) => {
-    if (docSnap.exists()) {
-      const data = docSnap.data() as LandingTexts;
-      const sanitized = sanitizeLandingTexts(data);
-      localStorage.setItem('landingTexts', JSON.stringify(sanitized));
-      callback(sanitized);
+  return onSnapshot(
+    doc(db, 'config', 'main'),
+    (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data() as LandingTexts;
+        const sanitized = sanitizeLandingTexts(data);
+        localStorage.setItem('landingTexts', JSON.stringify(sanitized));
+        callback(sanitized);
+      }
+    },
+    (error) => {
+      console.warn('Firestore subscription offline/error fallback:', error?.message);
     }
-  });
+  );
 };
