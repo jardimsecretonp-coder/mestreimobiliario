@@ -100,20 +100,14 @@ export default function LandingPageAdmin() {
 
   const handleVslCoverUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Enviando capa do VSL...');
+    setSaveMessage('Processando capa do VSL...');
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadLessonMedia(file, 'covers');
-      } catch (err) {
-        console.warn('Cloud upload failed, using local compression:', err);
-        downloadURL = await compressImageToDataUrl(file, 960, 0.75);
-      }
-      setTexts({ ...texts, vslCoverUrl: downloadURL });
+      const dataUrl = await compressImageToDataUrl(file, 960, 0.75);
+      setTexts({ ...texts, vslCoverUrl: dataUrl });
       setSaveMessage('Capa carregada! Não esqueça de clicar em Salvar Alterações.');
     } catch (error) {
       console.error("Upload error:", error);
-      setSaveMessage('Erro ao enviar capa.');
+      setSaveMessage('Erro ao processar capa.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -121,25 +115,19 @@ export default function LandingPageAdmin() {
 
   const handleFeatureCoverUpload = async (file: File, featureNumber: 1 | 2 | 3) => {
     if (!texts) return;
-    setSaveMessage(`Enviando foto do tópico ${featureNumber}...`);
+    setSaveMessage(`Processando foto do tópico ${featureNumber}...`);
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadLessonMedia(file, 'covers');
-      } catch (err) {
-        console.warn('Cloud upload failed, using local compression:', err);
-        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
-      }
+      const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
       const newTexts = { ...texts };
-      if (featureNumber === 1) newTexts.feature1CoverUrl = downloadURL;
-      if (featureNumber === 2) newTexts.feature2CoverUrl = downloadURL;
-      if (featureNumber === 3) newTexts.feature3CoverUrl = downloadURL;
+      if (featureNumber === 1) newTexts.feature1CoverUrl = dataUrl;
+      if (featureNumber === 2) newTexts.feature2CoverUrl = dataUrl;
+      if (featureNumber === 3) newTexts.feature3CoverUrl = dataUrl;
       
       setTexts(newTexts);
       setSaveMessage('Foto do tópico carregada! Salve as alterações.');
     } catch (error) {
       console.error("Upload error:", error);
-      setSaveMessage('Erro ao enviar foto.');
+      setSaveMessage('Erro ao processar foto.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -147,20 +135,14 @@ export default function LandingPageAdmin() {
 
   const handleInstructorPhotoUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Enviando foto do instrutor...');
+    setSaveMessage('Processando foto do instrutor...');
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadLessonMedia(file, 'covers');
-      } catch (err) {
-        console.warn('Cloud upload failed, using local compression:', err);
-        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
-      }
-      setTexts({ ...texts, instructorPhotoUrl: downloadURL });
+      const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
+      setTexts({ ...texts, instructorPhotoUrl: dataUrl });
       setSaveMessage('Foto do instrutor carregada! Clique em Salvar Alterações.');
     } catch (error) {
       console.error(error);
-      setSaveMessage('Erro ao enviar foto do instrutor.');
+      setSaveMessage('Erro ao processar foto do instrutor.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -169,16 +151,10 @@ export default function LandingPageAdmin() {
   const handleImageUpload = async (file: File, moduleId: string) => {
     if (!texts) return;
     setUploadingModuleId(moduleId);
-    setSaveMessage('Enviando capa do módulo...');
+    setSaveMessage('Processando capa do módulo...');
     
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadLessonMedia(file, 'covers');
-      } catch (err) {
-        console.warn('Cloud upload failed, using local compression:', err);
-        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
-      }
+      const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
       const mKey = moduleId.startsWith('mod-') ? moduleId.replace('mod-', 'm') : moduleId;
       const modKey = moduleId.startsWith('m') && !moduleId.startsWith('mod-') ? moduleId.replace('m', 'mod-') : moduleId;
       
@@ -186,9 +162,9 @@ export default function LandingPageAdmin() {
         ...texts, 
         moduleCovers: { 
           ...(texts.moduleCovers || {}), 
-          [moduleId]: downloadURL,
-          [mKey]: downloadURL,
-          [modKey]: downloadURL
+          [moduleId]: dataUrl,
+          [mKey]: dataUrl,
+          [modKey]: dataUrl
         } 
       };
       
@@ -196,7 +172,7 @@ export default function LandingPageAdmin() {
       setSaveMessage('Imagem carregada! Não esqueça de clicar em Salvar Alterações.');
     } catch (error) {
       console.error("Upload error:", error);
-      setSaveMessage('Erro ao carregar a imagem.');
+      setSaveMessage('Erro ao processar a imagem.');
     } finally {
       setUploadingModuleId(null);
       setTimeout(() => setSaveMessage(''), 5000);
