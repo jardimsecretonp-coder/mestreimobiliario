@@ -1,6 +1,12 @@
 {
   "projectId": "mestre-imobiliario-5071c",
-  "databaseId": "(default)",
-  "region": "us-central1",
-  "apiKey": "AIzaSyD-DummyKeyForMestreImobiliarioFallback12345"
+  "appId": "1:578220796457:web:172a31edb5890cbccb8a38",
+  "apiKey": "AIzaSyDabjcJADY04R2jYBBoSEFDuZH2zOVLYTk",
+  "authDomain": "mestre-imobiliario-5071c.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-remixmestreimobi-9ffc62c3-7a29-489b-a24f-b977dcfd9395",
+  "storageBucket": "mestre-imobiliario-5071c.firebasestorage.app",
+  "messagingSenderId": "578220796457",
+  "measurementId": "",
+  "oAuthClientId": "578220796457-1ihn82e6r0hd1rig0scgk8hpdstmaocj.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }
