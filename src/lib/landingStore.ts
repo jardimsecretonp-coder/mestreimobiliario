@@ -147,6 +147,9 @@ export const getTexts = (): LandingTexts => {
 // Fetch from Firestore
 export const fetchTexts = async (): Promise<LandingTexts> => {
   try {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return getTexts();
+    }
     const docRef = doc(db, 'config', 'main');
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
@@ -155,8 +158,10 @@ export const fetchTexts = async (): Promise<LandingTexts> => {
       localStorage.setItem('landingTexts', JSON.stringify(sanitized));
       return sanitized;
     }
-  } catch (e) {
-    console.error('Failed to fetch from Firestore', e);
+  } catch (e: any) {
+    if (!e?.message?.includes('offline')) {
+      console.warn('Failed to fetch from Firestore', e);
+    }
   }
   return getTexts();
 };
