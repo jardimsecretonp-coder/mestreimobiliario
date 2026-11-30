@@ -100,11 +100,16 @@ export const defaultTexts: LandingTexts = {
 export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): LandingTexts => {
   if (!texts) return defaultTexts;
 
+  let photo: string = (texts.instructorPhotoUrl || defaultTexts.instructorPhotoUrl || '') as string;
+  if (photo && (photo.includes('unsplash.com') || photo.includes('image_518bd629') || photo.includes('image_a458c131'))) {
+    photo = (defaultTexts.instructorPhotoUrl || '') as string;
+  }
+
   return {
     ...defaultTexts,
     ...texts,
     vslCoverUrl: texts.vslCoverUrl || defaultTexts.vslCoverUrl,
-    instructorPhotoUrl: (texts.instructorPhotoUrl && !texts.instructorPhotoUrl.includes('unsplash.com')) ? texts.instructorPhotoUrl : defaultTexts.instructorPhotoUrl,
+    instructorPhotoUrl: photo,
     moduleCovers: {
       ...defaultTexts.moduleCovers,
       ...(texts.moduleCovers || {})
@@ -112,6 +117,19 @@ export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): Land
     storeEnabled: texts.storeEnabled !== false
   };
 };
+
+if (typeof window !== 'undefined' && window.localStorage) {
+  try {
+    const cached = localStorage.getItem('landingTexts');
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed.instructorPhotoUrl && (parsed.instructorPhotoUrl.includes('image_518bd629') || parsed.instructorPhotoUrl.includes('image_a458c131') || parsed.instructorPhotoUrl.includes('unsplash.com'))) {
+        parsed.instructorPhotoUrl = defaultTexts.instructorPhotoUrl;
+        localStorage.setItem('landingTexts', JSON.stringify(parsed));
+      }
+    }
+  } catch {}
+}
 
 // Save texts to Firestore
 export const saveTexts = async (texts: LandingTexts) => {

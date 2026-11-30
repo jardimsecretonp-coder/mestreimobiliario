@@ -100,30 +100,54 @@ export default function LandingPageAdmin() {
 
   const handleVslCoverUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Enviando capa para o Firebase Storage...');
+    setSaveMessage('Processando imagem...');
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
-        setSaveMessage(`Enviando capa (${pct}%)...`);
-      });
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
+          setSaveMessage(`Enviando capa (${pct}%)...`);
+        });
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 960, 0.75);
+      }
       const newTexts = { ...texts, vslCoverUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Capa enviada para o Firebase Storage com sucesso!');
+      setSaveMessage('Capa salva com sucesso!');
     } catch (error: any) {
-      console.error("Firebase Storage upload error:", error);
-      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha no upload'}`);
+      console.error("Upload error:", error);
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const res = e.target?.result as string;
+        if (res) {
+          const newTexts = { ...texts, vslCoverUrl: res };
+          setTexts(newTexts);
+          await saveTexts(newTexts);
+          setSaveMessage('Capa salva com sucesso!');
+        } else {
+          setSaveMessage('Erro ao processar imagem.');
+        }
+      };
+      reader.readAsDataURL(file);
     } finally {
-      setTimeout(() => setSaveMessage(''), 6000);
+      setTimeout(() => setSaveMessage(''), 5000);
     }
   };
 
   const handleFeatureCoverUpload = async (file: File, featureNumber: 1 | 2 | 3) => {
     if (!texts) return;
-    setSaveMessage(`Enviando foto do tópico ${featureNumber} para o Firebase Storage...`);
+    setSaveMessage(`Processando foto do tópico ${featureNumber}...`);
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
-        setSaveMessage(`Enviando foto (${pct}%)...`);
-      });
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
+          setSaveMessage(`Enviando foto (${pct}%)...`);
+        });
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const newTexts = { ...texts };
       if (featureNumber === 1) newTexts.feature1CoverUrl = downloadURL;
       if (featureNumber === 2) newTexts.feature2CoverUrl = downloadURL;
@@ -131,43 +155,82 @@ export default function LandingPageAdmin() {
       
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Foto enviada para o Firebase Storage com sucesso!');
+      setSaveMessage('Foto do tópico salva com sucesso!');
     } catch (error: any) {
-      console.error("Firebase Storage upload error:", error);
-      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha no upload'}`);
+      console.error("Upload error:", error);
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const res = e.target?.result as string;
+        if (res) {
+          const newTexts = { ...texts };
+          if (featureNumber === 1) newTexts.feature1CoverUrl = res;
+          if (featureNumber === 2) newTexts.feature2CoverUrl = res;
+          if (featureNumber === 3) newTexts.feature3CoverUrl = res;
+          setTexts(newTexts);
+          await saveTexts(newTexts);
+          setSaveMessage('Foto salva com sucesso!');
+        } else {
+          setSaveMessage('Erro ao processar imagem.');
+        }
+      };
+      reader.readAsDataURL(file);
     } finally {
-      setTimeout(() => setSaveMessage(''), 6000);
+      setTimeout(() => setSaveMessage(''), 5000);
     }
   };
 
   const handleInstructorPhotoUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Enviando foto do instrutor para o Firebase Storage...');
+    setSaveMessage('Processando foto do instrutor...');
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
-        setSaveMessage(`Enviando foto (${pct}%)...`);
-      });
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
+          setSaveMessage(`Enviando foto (${pct}%)...`);
+        });
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const newTexts = { ...texts, instructorPhotoUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Foto do instrutor enviada para o Firebase Storage com sucesso!');
+      setSaveMessage('Foto do instrutor salva com sucesso!');
     } catch (error: any) {
-      console.error("Firebase Storage upload error:", error);
-      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha no upload'}`);
+      console.error("Upload error:", error);
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const res = e.target?.result as string;
+        if (res) {
+          const newTexts = { ...texts, instructorPhotoUrl: res };
+          setTexts(newTexts);
+          await saveTexts(newTexts);
+          setSaveMessage('Foto salva com sucesso!');
+        } else {
+          setSaveMessage('Erro ao processar imagem.');
+        }
+      };
+      reader.readAsDataURL(file);
     } finally {
-      setTimeout(() => setSaveMessage(''), 6000);
+      setTimeout(() => setSaveMessage(''), 5000);
     }
   };
 
   const handleImageUpload = async (file: File, moduleId: string) => {
     if (!texts) return;
     setUploadingModuleId(moduleId);
-    setSaveMessage('Enviando capa do módulo para o Firebase Storage...');
+    setSaveMessage('Processando capa do módulo...');
     
     try {
-      const downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
-        setSaveMessage(`Enviando capa (${pct}%)...`);
-      });
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers', (pct) => {
+          setSaveMessage(`Enviando capa (${pct}%)...`);
+        });
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const mKey = moduleId.startsWith('mod-') ? moduleId.replace('mod-', 'm') : moduleId;
       const modKey = moduleId.startsWith('m') && !moduleId.startsWith('mod-') ? moduleId.replace('m', 'mod-') : moduleId;
       
@@ -183,13 +246,35 @@ export default function LandingPageAdmin() {
       
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Capa do módulo enviada para o Firebase Storage com sucesso!');
+      setSaveMessage('Capa do módulo salva com sucesso!');
     } catch (error: any) {
-      console.error("Firebase Storage upload error:", error);
-      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha no upload'}`);
+      console.error("Upload error:", error);
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const res = e.target?.result as string;
+        if (res) {
+          const mKey = moduleId.startsWith('mod-') ? moduleId.replace('mod-', 'm') : moduleId;
+          const modKey = moduleId.startsWith('m') && !moduleId.startsWith('mod-') ? moduleId.replace('m', 'mod-') : moduleId;
+          const newTexts = { 
+            ...texts, 
+            moduleCovers: { 
+              ...(texts.moduleCovers || {}), 
+              [moduleId]: res,
+              [mKey]: res,
+              [modKey]: res
+            } 
+          };
+          setTexts(newTexts);
+          await saveTexts(newTexts);
+          setSaveMessage('Capa salva com sucesso!');
+        } else {
+          setSaveMessage('Erro ao processar imagem.');
+        }
+      };
+      reader.readAsDataURL(file);
     } finally {
       setUploadingModuleId(null);
-      setTimeout(() => setSaveMessage(''), 6000);
+      setTimeout(() => setSaveMessage(''), 5000);
     }
   };
 
