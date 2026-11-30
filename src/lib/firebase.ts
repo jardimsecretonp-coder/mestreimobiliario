@@ -47,13 +47,10 @@ export const auth = authInstance;
 
 let storageInstance;
 try {
-  storageInstance = getStorage(app, `gs://${fullConfig.projectId}.firebasestorage.app`);
-} catch {
-  try {
-    storageInstance = getStorage(app, `${fullConfig.projectId}.firebasestorage.app`);
-  } catch {
-    storageInstance = getStorage(app);
-  }
+  storageInstance = getStorage(app);
+} catch (e) {
+  console.warn('Storage init fallback error:', e);
+  storageInstance = getStorage(app);
 }
 export const storage = storageInstance;
 export const googleProvider = new GoogleAuthProvider();
@@ -62,6 +59,10 @@ export const loginWithGoogle = async () => {
   try {
     return await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
   } catch (err: any) {
+    if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+      console.info('Google sign-in popup closed by user.');
+      return null;
+    }
     console.warn('Google sign-in error:', err);
     throw err;
   }

@@ -32,6 +32,10 @@ export default function SuccessSignup() {
       setError('');
       
       const result = await loginWithGoogle();
+      if (!result) {
+        setLoading(false);
+        return;
+      }
       const user = result.user;
       
       // Save user to Firestore and mark them as student with active access

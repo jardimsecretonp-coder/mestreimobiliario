@@ -271,6 +271,10 @@ export default function Login() {
       setSuccessMsg('');
       
       const result = await loginWithGoogle();
+      if (!result) {
+        setGoogleLoading(false);
+        return;
+      }
       const user = result.user;
       
       if (!user) {
