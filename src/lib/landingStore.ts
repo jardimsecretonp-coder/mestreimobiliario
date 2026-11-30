@@ -137,6 +137,9 @@ export const saveTexts = async (texts: LandingTexts) => {
     const clean = sanitizeLandingTexts(texts);
     // Always save locally first for instant persistence and offline support
     localStorage.setItem('landingTexts', JSON.stringify(clean));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('landingTextsChanged', { detail: clean }));
+    }
 
     try {
       await setDoc(doc(db, 'config', 'main'), clean);
@@ -186,7 +189,27 @@ export const fetchTexts = async (): Promise<LandingTexts> => {
 };
 
 export const subscribeToTexts = (callback: (texts: LandingTexts) => void) => {
-  return onSnapshot(
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === 'landingTexts' && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        callback(sanitizeLandingTexts(parsed));
+      } catch {}
+    }
+  };
+  
+  const customHandler = (e: CustomEvent) => {
+    if (e.detail) {
+      callback(sanitizeLandingTexts(e.detail));
+    }
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('landingTextsChanged', customHandler as EventListener);
+  }
+
+  const unsubscribeFirestore = onSnapshot(
     doc(db, 'config', 'main'),
     (docSnap) => {
       if (docSnap.exists()) {
@@ -200,4 +223,12 @@ export const subscribeToTexts = (callback: (texts: LandingTexts) => void) => {
       console.warn('Firestore subscription offline/error fallback:', error?.message);
     }
   );
+
+  return () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('landingTextsChanged', customHandler as EventListener);
+    }
+    unsubscribeFirestore();
+  };
 };
