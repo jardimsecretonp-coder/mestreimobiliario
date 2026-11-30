@@ -144,8 +144,7 @@ export async function saveStoreTexts(texts: StoreTexts): Promise<void> {
     const docRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
     await setDoc(docRef, payload, { merge: true });
   } catch (err) {
-    console.error('Falha ao salvar textos no Firestore:', err);
-    throw err;
+    console.warn('Firestore write offline/error (saved locally):', err);
   }
 }
 

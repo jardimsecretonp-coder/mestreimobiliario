@@ -243,8 +243,7 @@ export async function saveStoreVisualSettings(settings: StoreVisualSettings): Pr
       setDoc(slidesDocRef, slidesPayload)
     ]);
   } catch (err) {
-    console.error('Falha ao salvar configurações visuais da loja no Firestore:', err);
-    throw err;
+    console.warn('Firestore write offline/error (saved locally):', err);
   }
 
   return cleanedSettings;
