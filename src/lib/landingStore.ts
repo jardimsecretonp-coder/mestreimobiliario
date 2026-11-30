@@ -116,11 +116,16 @@ export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): Land
 export const saveTexts = async (texts: LandingTexts) => {
   try {
     const clean = sanitizeLandingTexts(texts);
-    await setDoc(doc(db, 'config', 'main'), clean);
-    // Also save locally for fast boot
+    // Always save locally first for instant persistence and offline support
     localStorage.setItem('landingTexts', JSON.stringify(clean));
+
+    try {
+      await setDoc(doc(db, 'config', 'main'), clean);
+    } catch(firestoreErr) {
+      console.warn('Firestore write offline/error (saved locally):', firestoreErr);
+    }
   } catch(e) {
-    console.error('Failed to save to Firestore', e);
+    console.error('Failed to save texts', e);
     throw e;
   }
 };
