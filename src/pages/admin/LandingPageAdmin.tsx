@@ -100,14 +100,16 @@ export default function LandingPageAdmin() {
 
   const handleVslCoverUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Processando capa do VSL...');
+    setSaveMessage('Processando e salvando capa do VSL...');
     try {
       const dataUrl = await compressImageToDataUrl(file, 960, 0.75);
-      setTexts({ ...texts, vslCoverUrl: dataUrl });
-      setSaveMessage('Capa carregada! Não esqueça de clicar em Salvar Alterações.');
+      const newTexts = { ...texts, vslCoverUrl: dataUrl };
+      setTexts(newTexts);
+      await saveTexts(newTexts);
+      setSaveMessage('Capa salva com sucesso!');
     } catch (error) {
       console.error("Upload error:", error);
-      setSaveMessage('Erro ao processar capa.');
+      setSaveMessage('Erro ao salvar capa.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -115,7 +117,7 @@ export default function LandingPageAdmin() {
 
   const handleFeatureCoverUpload = async (file: File, featureNumber: 1 | 2 | 3) => {
     if (!texts) return;
-    setSaveMessage(`Processando foto do tópico ${featureNumber}...`);
+    setSaveMessage(`Processando e salvando foto do tópico ${featureNumber}...`);
     try {
       const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
       const newTexts = { ...texts };
@@ -124,10 +126,11 @@ export default function LandingPageAdmin() {
       if (featureNumber === 3) newTexts.feature3CoverUrl = dataUrl;
       
       setTexts(newTexts);
-      setSaveMessage('Foto do tópico carregada! Salve as alterações.');
+      await saveTexts(newTexts);
+      setSaveMessage('Foto do tópico salva com sucesso!');
     } catch (error) {
       console.error("Upload error:", error);
-      setSaveMessage('Erro ao processar foto.');
+      setSaveMessage('Erro ao salvar foto.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -135,14 +138,16 @@ export default function LandingPageAdmin() {
 
   const handleInstructorPhotoUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Processando foto do instrutor...');
+    setSaveMessage('Processando e salvando foto do instrutor...');
     try {
       const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
-      setTexts({ ...texts, instructorPhotoUrl: dataUrl });
-      setSaveMessage('Foto do instrutor carregada! Clique em Salvar Alterações.');
+      const newTexts = { ...texts, instructorPhotoUrl: dataUrl };
+      setTexts(newTexts);
+      await saveTexts(newTexts);
+      setSaveMessage('Foto do instrutor salva com sucesso!');
     } catch (error) {
       console.error(error);
-      setSaveMessage('Erro ao processar foto do instrutor.');
+      setSaveMessage('Erro ao salvar foto do instrutor.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);
     }
@@ -151,7 +156,7 @@ export default function LandingPageAdmin() {
   const handleImageUpload = async (file: File, moduleId: string) => {
     if (!texts) return;
     setUploadingModuleId(moduleId);
-    setSaveMessage('Processando capa do módulo...');
+    setSaveMessage('Processando e salvando capa do módulo...');
     
     try {
       const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
@@ -169,10 +174,11 @@ export default function LandingPageAdmin() {
       };
       
       setTexts(newTexts);
-      setSaveMessage('Imagem carregada! Não esqueça de clicar em Salvar Alterações.');
+      await saveTexts(newTexts);
+      setSaveMessage('Capa do módulo salva com sucesso!');
     } catch (error) {
       console.error("Upload error:", error);
-      setSaveMessage('Erro ao processar a imagem.');
+      setSaveMessage('Erro ao salvar a imagem.');
     } finally {
       setUploadingModuleId(null);
       setTimeout(() => setSaveMessage(''), 5000);
