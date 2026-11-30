@@ -112,7 +112,7 @@ export default function LandingPageAdmin() {
       const newTexts = { ...texts, vslCoverUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Capa enviada e salva com sucesso!');
+      setSaveMessage('Capa enviada ao Firebase e salva com sucesso!');
     } catch (error) {
       console.error("Upload error:", error);
       setSaveMessage('Erro ao salvar capa.');
@@ -162,9 +162,9 @@ export default function LandingPageAdmin() {
       const newTexts = { ...texts, instructorPhotoUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Foto do instrutor salva com sucesso!');
+      setSaveMessage('Foto do instrutor enviada ao Firebase e salva com sucesso!');
     } catch (error) {
-      console.error(error);
+      console.error("Upload error:", error);
       setSaveMessage('Erro ao salvar foto do instrutor.');
     } finally {
       setTimeout(() => setSaveMessage(''), 5000);

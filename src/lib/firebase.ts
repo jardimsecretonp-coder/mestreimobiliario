@@ -12,7 +12,7 @@ const fullConfig = {
   apiKey: (firebaseConfig as any).apiKey || "AIzaSyD-DummyKeyForMestreImobiliarioFallback12345",
   authDomain: (firebaseConfig as any).authDomain || `${firebaseConfig.projectId || 'mestre-imobiliario-5071c'}.firebaseapp.com`,
   projectId: firebaseConfig.projectId || "mestre-imobiliario-5071c",
-  storageBucket: (firebaseConfig as any).storageBucket || `${firebaseConfig.projectId || 'mestre-imobiliario-5071c'}.appspot.com`,
+  storageBucket: (firebaseConfig as any).storageBucket || `${firebaseConfig.projectId || 'mestre-imobiliario-5071c'}.firebasestorage.app`,
   messagingSenderId: (firebaseConfig as any).messagingSenderId || "1234567890",
   appId: (firebaseConfig as any).appId || "1:1234567890:web:abcdef"
 };
@@ -44,7 +44,18 @@ try {
 }
 
 export const auth = authInstance;
-export const storage = getStorage(app);
+
+let storageInstance;
+try {
+  storageInstance = getStorage(app, `gs://${fullConfig.projectId}.firebasestorage.app`);
+} catch {
+  try {
+    storageInstance = getStorage(app, `${fullConfig.projectId}.firebasestorage.app`);
+  } catch {
+    storageInstance = getStorage(app);
+  }
+}
+export const storage = storageInstance;
 export const googleProvider = new GoogleAuthProvider();
 
 export const loginWithGoogle = async () => {
