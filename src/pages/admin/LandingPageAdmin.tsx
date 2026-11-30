@@ -100,13 +100,19 @@ export default function LandingPageAdmin() {
 
   const handleVslCoverUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Processando e salvando capa do VSL...');
+    setSaveMessage('Enviando capa para o Firebase Storage...');
     try {
-      const dataUrl = await compressImageToDataUrl(file, 960, 0.75);
-      const newTexts = { ...texts, vslCoverUrl: dataUrl };
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 960, 0.75);
+      }
+      const newTexts = { ...texts, vslCoverUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Capa salva com sucesso!');
+      setSaveMessage('Capa enviada e salva com sucesso!');
     } catch (error) {
       console.error("Upload error:", error);
       setSaveMessage('Erro ao salvar capa.');
@@ -117,13 +123,19 @@ export default function LandingPageAdmin() {
 
   const handleFeatureCoverUpload = async (file: File, featureNumber: 1 | 2 | 3) => {
     if (!texts) return;
-    setSaveMessage(`Processando e salvando foto do tópico ${featureNumber}...`);
+    setSaveMessage(`Enviando foto do tópico ${featureNumber} para o Firebase Storage...`);
     try {
-      const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const newTexts = { ...texts };
-      if (featureNumber === 1) newTexts.feature1CoverUrl = dataUrl;
-      if (featureNumber === 2) newTexts.feature2CoverUrl = dataUrl;
-      if (featureNumber === 3) newTexts.feature3CoverUrl = dataUrl;
+      if (featureNumber === 1) newTexts.feature1CoverUrl = downloadURL;
+      if (featureNumber === 2) newTexts.feature2CoverUrl = downloadURL;
+      if (featureNumber === 3) newTexts.feature3CoverUrl = downloadURL;
       
       setTexts(newTexts);
       await saveTexts(newTexts);
@@ -138,10 +150,16 @@ export default function LandingPageAdmin() {
 
   const handleInstructorPhotoUpload = async (file: File) => {
     if (!texts) return;
-    setSaveMessage('Processando e salvando foto do instrutor...');
+    setSaveMessage('Enviando foto do instrutor para o Firebase Storage...');
     try {
-      const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
-      const newTexts = { ...texts, instructorPhotoUrl: dataUrl };
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
+      const newTexts = { ...texts, instructorPhotoUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
       setSaveMessage('Foto do instrutor salva com sucesso!');
@@ -156,10 +174,16 @@ export default function LandingPageAdmin() {
   const handleImageUpload = async (file: File, moduleId: string) => {
     if (!texts) return;
     setUploadingModuleId(moduleId);
-    setSaveMessage('Processando e salvando capa do módulo...');
+    setSaveMessage('Enviando capa do módulo para o Firebase Storage...');
     
     try {
-      const dataUrl = await compressImageToDataUrl(file, 800, 0.75);
+      let downloadURL = '';
+      try {
+        downloadURL = await uploadLessonMedia(file, 'covers');
+      } catch (err) {
+        console.warn('Storage upload failed, using local compression fallback:', err);
+        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
+      }
       const mKey = moduleId.startsWith('mod-') ? moduleId.replace('mod-', 'm') : moduleId;
       const modKey = moduleId.startsWith('m') && !moduleId.startsWith('mod-') ? moduleId.replace('m', 'mod-') : moduleId;
       
@@ -167,9 +191,9 @@ export default function LandingPageAdmin() {
         ...texts, 
         moduleCovers: { 
           ...(texts.moduleCovers || {}), 
-          [moduleId]: dataUrl,
-          [mKey]: dataUrl,
-          [modKey]: dataUrl
+          [moduleId]: downloadURL,
+          [mKey]: downloadURL,
+          [modKey]: downloadURL
         } 
       };
       
