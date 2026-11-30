@@ -90,7 +90,7 @@ export const defaultTexts: LandingTexts = {
   instructorTitle: "Mentor Oficial",
   instructorBio: "Especialista em vendas imobiliárias de alto padrão e formação de corretores de alta performance. Com anos de experiência prática no mercado imobiliário, William Balduino desenvolveu o método definitivo para transformar corretores iniciantes e experientes em verdadeiras máquinas de fechamento.",
   instructorBio2: "Sua missão com o Mestre Imobiliário é revelar os segredos da prospecção ativa, contorno de objeções intransigentes e construção de uma carteira de clientes altamente lucrativa.",
-  instructorPhotoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+  instructorPhotoUrl: "/assets/aistudio/SaveClip.App_773209358_17897075637571993_6776315997914122731_n_118ca060.jpg",
   instructorStat1Number: "+10 Anos",
   instructorStat1Label: "De experiência no mercado imobiliário",
   instructorStat2Number: "Milhares",
@@ -104,6 +104,7 @@ export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): Land
     ...defaultTexts,
     ...texts,
     vslCoverUrl: texts.vslCoverUrl || defaultTexts.vslCoverUrl,
+    instructorPhotoUrl: (texts.instructorPhotoUrl && !texts.instructorPhotoUrl.includes('unsplash.com')) ? texts.instructorPhotoUrl : defaultTexts.instructorPhotoUrl,
     moduleCovers: {
       ...defaultTexts.moduleCovers,
       ...(texts.moduleCovers || {})
