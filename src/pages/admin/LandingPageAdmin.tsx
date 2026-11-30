@@ -102,22 +102,16 @@ export default function LandingPageAdmin() {
     if (!texts) return;
     setSaveMessage('Enviando capa para o Firebase Storage...');
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
-      } catch (err) {
-        console.warn('Firebase Storage upload failed, using compression fallback:', err);
-        downloadURL = await compressImageToDataUrl(file, 960, 0.75);
-      }
+      const downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
       const newTexts = { ...texts, vslCoverUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Capa salva no Firebase Storage com sucesso!');
+      setSaveMessage('Capa enviada para o Firebase Storage com sucesso!');
     } catch (error: any) {
-      console.error("Upload error:", error);
-      setSaveMessage('Erro ao enviar imagem.');
+      console.error("Firebase Storage upload error:", error);
+      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha ao enviar'}`);
     } finally {
-      setTimeout(() => setSaveMessage(''), 5000);
+      setTimeout(() => setSaveMessage(''), 6000);
     }
   };
 
@@ -125,13 +119,7 @@ export default function LandingPageAdmin() {
     if (!texts) return;
     setSaveMessage(`Enviando foto do tópico ${featureNumber} para o Firebase Storage...`);
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
-      } catch (err) {
-        console.warn('Firebase Storage upload failed, using compression fallback:', err);
-        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
-      }
+      const downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
       const newTexts = { ...texts };
       if (featureNumber === 1) newTexts.feature1CoverUrl = downloadURL;
       if (featureNumber === 2) newTexts.feature2CoverUrl = downloadURL;
@@ -139,12 +127,12 @@ export default function LandingPageAdmin() {
       
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Foto salva no Firebase Storage com sucesso!');
+      setSaveMessage('Foto enviada para o Firebase Storage com sucesso!');
     } catch (error: any) {
-      console.error("Upload error:", error);
-      setSaveMessage('Erro ao enviar imagem.');
+      console.error("Firebase Storage upload error:", error);
+      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha ao enviar'}`);
     } finally {
-      setTimeout(() => setSaveMessage(''), 5000);
+      setTimeout(() => setSaveMessage(''), 6000);
     }
   };
 
@@ -152,22 +140,16 @@ export default function LandingPageAdmin() {
     if (!texts) return;
     setSaveMessage('Enviando foto do instrutor para o Firebase Storage...');
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
-      } catch (err) {
-        console.warn('Firebase Storage upload failed, using compression fallback:', err);
-        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
-      }
+      const downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
       const newTexts = { ...texts, instructorPhotoUrl: downloadURL };
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Foto do instrutor salva no Firebase Storage com sucesso!');
+      setSaveMessage('Foto do instrutor enviada para o Firebase Storage com sucesso!');
     } catch (error: any) {
-      console.error("Upload error:", error);
-      setSaveMessage('Erro ao enviar imagem.');
+      console.error("Firebase Storage upload error:", error);
+      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha ao enviar'}`);
     } finally {
-      setTimeout(() => setSaveMessage(''), 5000);
+      setTimeout(() => setSaveMessage(''), 6000);
     }
   };
 
@@ -177,13 +159,7 @@ export default function LandingPageAdmin() {
     setSaveMessage('Enviando capa do módulo para o Firebase Storage...');
     
     try {
-      let downloadURL = '';
-      try {
-        downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
-      } catch (err) {
-        console.warn('Firebase Storage upload failed, using compression fallback:', err);
-        downloadURL = await compressImageToDataUrl(file, 800, 0.75);
-      }
+      const downloadURL = await uploadImageToFirebaseStorage(file, 'images/general');
       const mKey = moduleId.startsWith('mod-') ? moduleId.replace('mod-', 'm') : moduleId;
       const modKey = moduleId.startsWith('m') && !moduleId.startsWith('mod-') ? moduleId.replace('m', 'mod-') : moduleId;
       
@@ -199,13 +175,13 @@ export default function LandingPageAdmin() {
       
       setTexts(newTexts);
       await saveTexts(newTexts);
-      setSaveMessage('Capa do módulo salva no Firebase Storage com sucesso!');
+      setSaveMessage('Capa do módulo enviada para o Firebase Storage com sucesso!');
     } catch (error: any) {
-      console.error("Upload error:", error);
-      setSaveMessage('Erro ao enviar imagem.');
+      console.error("Firebase Storage upload error:", error);
+      setSaveMessage(`Erro no Firebase Storage: ${error?.message || 'Falha ao enviar'}`);
     } finally {
       setUploadingModuleId(null);
-      setTimeout(() => setSaveMessage(''), 5000);
+      setTimeout(() => setSaveMessage(''), 6000);
     }
   };
 
