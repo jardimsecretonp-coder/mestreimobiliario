@@ -121,8 +121,8 @@ async function startServer() {
     const rawCpf = cpfCnpj ? cpfCnpj.replace(/\D/g, '') : '';
     // Jamais pré-preencher com o CNPJ do lojista (62487773000100); deixar em branco para o cliente
     const cleanCpf = (rawCpf && rawCpf !== '62487773000100') ? rawCpf : undefined;
-    const cleanEmail = (email || 'contato@mestreabelheiro.com').trim().toLowerCase();
-    const cleanName = (name || 'Cliente Mestre Abelheiro').trim();
+    const cleanEmail = (email || 'contato@mestrealtopadrao.com.br').trim().toLowerCase();
+    const cleanName = (name || 'Cliente Mestre Alto Padrão').trim();
     const cleanPhone = (phone || '').replace(/\D/g, '');
 
     try {
@@ -194,8 +194,8 @@ async function startServer() {
 
       const isStoreOrder = orderType === 'store';
       const defaultDesc = isStoreOrder 
-        ? 'Pedido Loja Mestre Abelheiro' 
-        : 'Curso Mestre Abelheiro Completo — Meliponicultura (Acesso Vitalício)';
+        ? 'Pedido Loja Mestre Alto Padrão' 
+        : 'Curso Mestre Alto Padrão Completo — Acesso Vitalício';
       const cleanRefEmail = (email || 'cliente').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '');
 
       const chargeRes = await fetch(`${ASAAS_API_URL}/payments`, {
@@ -244,8 +244,8 @@ async function startServer() {
       const dueDate = new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0];
       const isStoreOrder = orderType === 'store';
       const defaultDesc = isStoreOrder 
-        ? 'Pedido Loja Mestre Abelheiro' 
-        : 'Curso Mestre Abelheiro — Meliponicultura Completo (Acesso Vitalício)';
+        ? 'Pedido Loja Mestre Alto Padrão' 
+        : 'Curso Mestre Alto Padrão Completo — Acesso Vitalício';
       const cleanRefEmail = cleanEmail.replace(/[^a-z0-9@._-]/g, '');
 
       const chargeRes = await fetch(`${ASAAS_API_URL}/payments`, {
@@ -543,7 +543,7 @@ async function startServer() {
               'Accept': 'application/json',
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${MELHOR_ENVIO_TOKEN.trim()}`,
-              'User-Agent': 'Mestre Abelheiro (contato@mestreabelheiro.com)'
+              'User-Agent': 'Mestre Alto Padrao (contato@mestrealtopadrao.com.br)'
             },
             body: JSON.stringify({
               from: { postal_code: MELHOR_ENVIO_ORIGIN_CEP },
@@ -648,30 +648,22 @@ async function startServer() {
       }
 
       if (contents.length === 0) {
-        return res.json({ reply: 'Olá! Sou o Abel, assistente do Mestre Abelheiro. Como posso te ajudar hoje na meliponicultura?' });
+        return res.json({ reply: 'Olá! Como posso te ajudar hoje com o programa Mestre Alto Padrão?' });
       }
 
       const response = await ai.models.generateContent({
         model: 'gemini-3.8-flash',
         contents,
         config: {
-          systemInstruction: `Você é o Abel, o mestre criador experiente, carinhoso, acolhedor e especialista em abelhas nativas sem ferrão (Meliponíneos) do curso Mestre Abelheiro.
-Sua missão é fazer o visitante se sentir acolhido, respeitado e seguro para iniciar ou aperfeiçoar seu meliponário.
-
-DIRETRIZES FUNDAMENTAIS DE COMUNICAÇÃO:
-1. Tom: Como o de um mentor e amigo sábio, paciente, que ama a natureza e compreende os medos de quem nunca mexeu com abelhas ou de quem já perdeu enxames.
-2. Seja REALMENTE INFORMATIVO: Entregue conteúdo prático real nas respostas (ex: explique a diferença entre biologia de Jataí e Mandaçaia, a importância do sol matinal das 7h às 10h, como funciona a isca PET com garrafa de 2 litros envolta em jornal e lona preta, o segredo da vedação com fita crepe contra forídeos, plantas amigas como manjericão e amor-agarradinho).
-3. Ao indicar um módulo, NUNCA apenas liste o número; SEMPRE explique COM EMPATIA POR QUE aquele módulo é ideal para a situação da pessoa e qual erro fatal ele ajuda a evitar (ex: no Módulo 5 explicamos como identificar discos claros maduros para não romper discos novos que atraem forídeos).
-4. As abelhas sem ferrão não ferroam, são autônomas, exigem apenas 15 minutos de inspeção a cada duas semanas e podem ser criadas em sacadas, muros, quintais e sítios.
-5. Quando oportuno, lembre que o pré-cadastro prioritário na nova turma garante condições especiais de lançamento e acesso imediato à comunidade de alunos.
-6. Mantenha os textos bem organizados com parágrafos legíveis e acolhedores no celular.`
+          systemInstruction: `Você é o assistente oficial do programa Mestre Alto Padrão (mestrealtopadrao.com.br), formação comercial para corretores de imóveis de médio e alto padrão conduzida por William Balduino.
+Responda com clareza, profissionalismo e objetividade sobre os 9 módulos do curso, prospecção ativa, captação com exclusividade, negociação de alto ticket, documentação e matrícula.`
         }
       });
 
       res.json({ reply: response.text });
     } catch (error: any) {
       console.error('Abel chat error:', error);
-      res.json({ reply: 'Estou à disposição para tirar qualquer dúvida sobre o Mestre Abelheiro! O que você gostaria de saber sobre as abelhas sem ferrão?' });
+      res.json({ reply: 'Estou à disposição para tirar qualquer dúvida sobre o Mestre Alto Padrão!' });
     }
   });
 

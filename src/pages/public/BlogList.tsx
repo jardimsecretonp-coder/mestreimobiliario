@@ -61,7 +61,7 @@ export default function BlogList() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 group">
             <Hexagon className="w-8 h-8 text-amber-500 transition-transform group-hover:rotate-12" fill="currentColor" />
-            <span className="text-xl font-serif font-bold tracking-wide text-zinc-100">MESTRE ABELHEIRO</span>
+            <span className="text-xl font-serif font-bold tracking-wide text-zinc-100">MESTRE ALTO PADRÃO</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
@@ -116,13 +116,13 @@ export default function BlogList() {
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex items-center gap-2 text-xs font-semibold text-amber-500 uppercase tracking-widest mb-3">
             <Sparkles className="w-4 h-4" />
-            Portal de Meliponicultura & Abelhas Nativas
+            Portal Editorial · Mercado Imobiliário de Alto Padrão
           </div>
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-bold text-zinc-100 leading-tight mb-4">
-            Blog do <span className="text-amber-400">Mestre Abelheiro</span>
+            Blog do <span className="text-amber-400">Mestre Alto Padrão</span>
           </h1>
           <p className="text-base md:text-lg text-zinc-400 max-w-3xl leading-relaxed mb-8">
-            Guias práticos, segredos de manejo, medidas de caixas INPA, identificação de espécies e multiplicação de colônias sem ferrão para transformar você em um especialista.
+            Guias práticos sobre prospecção ativa, captação com exclusividade, atendimento consultivo e fechamentos no mercado imobiliário de alto padrão.
           </p>
 
           {/* Search Box */}
@@ -396,7 +396,7 @@ export default function BlogList() {
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <Hexagon className="w-5 h-5 text-amber-500" fill="currentColor" />
-            <span className="font-serif font-bold text-zinc-300">MESTRE ABELHEIRO</span>
+            <span className="font-serif font-bold text-zinc-300">MESTRE ALTO PADRÃO</span>
             <span>— Todos os direitos reservados.</span>
           </div>
           <div className="flex items-center gap-6">

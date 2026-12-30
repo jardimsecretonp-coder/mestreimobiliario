@@ -14,7 +14,7 @@ export const mockCourses = [defaultCourse];
 
 export const mockUser: User = {
   id: 'usr_admin_1',
-  name: 'Mestre Abelheiro',
+  name: 'Mestre Alto Padrão',
   email: 'jardimsecretonp@gmail.com',
   role: 'admin',
   city: 'Nova Petrópolis - RS',

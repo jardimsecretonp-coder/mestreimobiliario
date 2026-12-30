@@ -26,8 +26,8 @@ export const MemberProfile: React.FC = () => {
   }, []);
 
   const user = {
-    name: currentUser?.displayName || currentUser?.name || 'Aluno Mestre Imobiliário',
-    email: currentUser?.email || 'aluno@mestreimobiliario.com.br',
+    name: currentUser?.displayName || currentUser?.name || 'Aluno Mestre Alto Padrão',
+    email: currentUser?.email || 'aluno@mestrealtopadrao.com.br',
     plan: currentUser?.plan || 'Acesso Completo',
     joinDate: '2026',
   };

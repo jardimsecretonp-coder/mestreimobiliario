@@ -244,19 +244,162 @@ export async function compressBase64Image(
  */
 export async function uploadImageToFirebaseStorage(
   fileOrBlob: File | Blob,
-  folder: 'images/store' | 'images/products' | 'images/general' = 'images/store'
+  folder: 'images/store' | 'images/products' | 'images/general' | 'images/landing' = 'images/general',
+  timeoutMs = 12000
 ): Promise<string> {
   const mime = fileOrBlob.type || 'image/jpeg';
   const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
   const cleanName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
   const storageRef = ref(storage, `${folder}/${cleanName}`);
 
-  const snapshot = await uploadBytes(storageRef, fileOrBlob, {
-    contentType: mime,
-    cacheControl: 'public, max-age=31536000'
+  const uploadPromise = (async () => {
+    const snapshot = await uploadBytes(storageRef, fileOrBlob, {
+      contentType: mime,
+      cacheControl: 'public, max-age=31536000'
+    });
+    return await getDownloadURL(snapshot.ref);
+  })();
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    setTimeout(() => {
+      reject(new Error('Tempo limite excedido ao enviar para o Firebase Storage (verifique se o Storage está ativado e com CORS/regras liberadas).'));
+    }, timeoutMs);
   });
 
-  return await getDownloadURL(snapshot.ref);
+  return await Promise.race([uploadPromise, timeoutPromise]);
+}
+
+export interface LandingUploadResult {
+  url: string;
+  provider: 'firebase_storage' | 'server';
+  storageError?: string;
+}
+
+/**
+ * Optimizes an image file in the browser (max 1600px, crisp quality) into a Blob for fast upload.
+ */
+async function optimizeImageBlob(file: File, maxDim = 1600, quality = 0.86): Promise<Blob> {
+  if (typeof window === 'undefined' || !file.type.startsWith('image/')) {
+    return file;
+  }
+  // Keep small files (< 350KB) or SVGs untouched to preserve original sharpness
+  if (file.size < 350 * 1024 || file.type === 'image/svg+xml') {
+    return file;
+  }
+
+  return new Promise<Blob>((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve(file);
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => resolve(file);
+      img.onload = () => {
+        try {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(file);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const targetMime = file.type === 'image/png' ? 'image/png' : 'image/webp';
+          canvas.toBlob(
+            (blob) => {
+              if (blob && blob.size < file.size) {
+                resolve(blob);
+              } else {
+                resolve(file);
+              }
+            },
+            targetMime,
+            quality
+          );
+        } catch {
+          resolve(file);
+        }
+      };
+      img.src = e.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Uploads a Landing Page photo with 100% reliability:
+ * 1) Tries Firebase Storage first (permanent Google Cloud Storage HTTPS URL) with a 12s timeout.
+ * 2) If Firebase Storage is unavailable (not activated, CORS, or Storage rules blocked),
+ *    automatically saves the image via /api/upload so it works immediately on the Landing Page,
+ *    and reports the exact Storage error so the admin knows why Storage didn't accept it.
+ */
+export async function uploadLandingImage(
+  file: File,
+  folder: 'images/general' | 'images/landing' = 'images/general'
+): Promise<LandingUploadResult> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Selecione um arquivo de imagem válido (JPG, PNG ou WebP).');
+  }
+
+  const optimizedBlob = await optimizeImageBlob(file);
+  let storageErrorMsg: string | undefined;
+
+  // 1. Primary: Firebase Storage
+  try {
+    const firebaseUrl = await uploadImageToFirebaseStorage(optimizedBlob, folder, 12000);
+    if (firebaseUrl && firebaseUrl.startsWith('http')) {
+      return {
+        url: firebaseUrl,
+        provider: 'firebase_storage',
+      };
+    }
+  } catch (err: any) {
+    const code = err?.code || '';
+    const msg = err?.message || 'Erro desconhecido no Firebase Storage';
+    storageErrorMsg = code ? `${code}: ${msg}` : msg;
+    console.warn('Firebase Storage upload failed, falling back to /api/upload:', storageErrorMsg);
+  }
+
+  // 2. Fallback: Express server /api/upload so the photo works immediately on the Landing Page
+  const ext = optimizedBlob.type.includes('png') ? 'png' : optimizedBlob.type.includes('webp') ? 'webp' : 'jpg';
+  const uploadFile =
+    optimizedBlob instanceof File
+      ? optimizedBlob
+      : new File([optimizedBlob], `landing_${Date.now()}.${ext}`, { type: optimizedBlob.type || 'image/jpeg' });
+
+  const formData = new FormData();
+  formData.append('file', uploadFile);
+
+  const serverRes = await fetch('/api/upload', {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!serverRes.ok) {
+    throw new Error(storageErrorMsg || `Falha no upload (${serverRes.status})`);
+  }
+
+  const serverData = await serverRes.json();
+  const serverUrl = serverData.urls?.[0] || serverData.url;
+  if (!serverUrl) {
+    throw new Error('Servidor não retornou a URL da imagem.');
+  }
+
+  return {
+    url: serverUrl,
+    provider: 'server',
+    storageError: storageErrorMsg,
+  };
 }
 
 /**

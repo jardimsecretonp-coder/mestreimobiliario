@@ -75,7 +75,7 @@ export default function SettingsAdmin() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-serif font-bold text-zinc-900">Configurações & SEO</h1>
           <p className="text-sm text-zinc-500 mt-1">
-            Gerencie o SEO de alta performance e metadados para o Mestre Imobiliário.
+            Gerencie o SEO de alta performance e metadados para o Mestre Alto Padrão.
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function SettingsAdmin() {
             </div>
             <div>
               <h2 className="text-lg font-bold text-zinc-900">Otimização para Motores de Busca (SEO & OpenGraph)</h2>
-              <p className="text-xs text-zinc-500">Configure como o Mestre Imobiliário aparece no Google, WhatsApp e redes sociais.</p>
+              <p className="text-xs text-zinc-500">Configure como o Mestre Alto Padrão aparece no Google, WhatsApp e redes sociais.</p>
             </div>
           </div>
           <div className="flex items-center gap-2 bg-zinc-100 p-1 rounded-xl">
@@ -187,12 +187,12 @@ export default function SettingsAdmin() {
                   <div className="flex items-center gap-2 mb-1">
                     <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-[10px]">M</div>
                     <div className="text-[11px] text-zinc-700 leading-tight">
-                      <p className="font-medium">Mestre Imobiliário</p>
-                      <p className="text-zinc-400">https://mestreimobiliario.com.br</p>
+                      <p className="font-medium">Mestre Alto Padrão</p>
+                      <p className="text-zinc-400">https://www.mestrealtopadrao.com.br</p>
                     </div>
                   </div>
                   <h3 className="text-blue-700 font-medium text-sm sm:text-base hover:underline cursor-pointer line-clamp-1 mb-1">
-                    {seoConfig.title || 'Mestre Imobiliário'}
+                    {seoConfig.title || 'Mestre Alto Padrão'}
                   </h3>
                   <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
                     {seoConfig.description || 'Treinamento definitivo para corretores de alta performance.'}

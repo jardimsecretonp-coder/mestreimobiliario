@@ -45,7 +45,7 @@ export const MemberLayout: React.FC = () => {
             className="font-serif font-semibold text-lg tracking-tight text-slate-900 whitespace-nowrap shrink-0"
             onClick={handleNavClick}
           >
-            Mestre Imobiliário
+            Mestre Alto Padrão
           </Link>
 
           <nav className="hidden md:flex items-center gap-6">
@@ -151,7 +151,7 @@ export const MemberLayout: React.FC = () => {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white text-slate-500 py-8 px-4 sm:px-6 md:px-8 text-xs">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>&copy; {new Date().getFullYear()} Mestre Imobiliário. Todos os direitos reservados.</p>
+          <p>&copy; {new Date().getFullYear()} Mestre Alto Padrão. Todos os direitos reservados.</p>
           <div className="flex items-center gap-5 text-slate-600">
             <Link to="/members" className="hover:text-slate-900 transition-colors">
               Aulas

@@ -83,7 +83,7 @@ export default function AdminLayout() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-slate-900">
         <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-xs text-center max-w-md w-full">
-          <p className="font-serif text-xl font-semibold text-slate-900 mb-2">Mestre Imobiliário</p>
+          <p className="font-serif text-xl font-semibold text-slate-900 mb-2">Mestre Alto Padrão</p>
           <h1 className="text-lg font-semibold mb-2 text-slate-900">Painel Administrativo</h1>
           <p className="text-slate-600 mb-8 text-sm">Faça login com a conta de administrador para gerenciar o conteúdo e os alunos.</p>
 
@@ -111,7 +111,7 @@ export default function AdminLayout() {
         <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-xs text-center max-w-md w-full">
           <h1 className="text-2xl font-serif font-semibold mb-2 text-slate-900">Acesso restrito</h1>
           <p className="text-slate-600 mb-4 text-sm leading-relaxed">
-            Esta área é de uso exclusivo do administrador do <strong>Mestre Imobiliário</strong> (<code className="text-[#0F2942] font-mono">jardimsecretonp@gmail.com</code>).
+            Esta área é de uso exclusivo do administrador do <strong>Mestre Alto Padrão</strong> (<code className="text-[#0F2942] font-mono">jardimsecretonp@gmail.com</code>).
           </p>
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-6 text-xs text-slate-600">
             Conectado como: <strong className="text-slate-900 block font-mono mt-0.5">{effectiveEmail || user?.email || 'Aluno'}</strong>
@@ -155,7 +155,7 @@ export default function AdminLayout() {
             <Menu className="w-5 h-5" />
           </button>
           <Link to="/admin/dashboard" className="font-serif font-semibold text-base tracking-tight text-slate-900 whitespace-nowrap">
-            Mestre Imobiliário
+            Mestre Alto Padrão
           </Link>
         </div>
 
@@ -195,7 +195,7 @@ export default function AdminLayout() {
         aria-label="Menu administrativo mobile"
       >
         <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-white">
-          <span className="font-serif font-semibold text-base text-slate-900">Mestre Imobiliário</span>
+          <span className="font-serif font-semibold text-base text-slate-900">Mestre Alto Padrão</span>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
@@ -268,7 +268,7 @@ export default function AdminLayout() {
       {/* Desktop Sidebar (Permanent on lg screens) */}
       <aside className="hidden lg:flex lg:w-64 border-r border-slate-200 bg-white p-6 fixed inset-y-0 left-0 z-20 flex-col overflow-y-auto">
         <Link to="/admin/dashboard" className="mb-8 block">
-          <span className="font-serif text-lg font-semibold tracking-tight text-slate-900">Mestre Imobiliário</span>
+          <span className="font-serif text-lg font-semibold tracking-tight text-slate-900">Mestre Alto Padrão</span>
           <span className="block text-xs text-slate-500 mt-0.5">Administração</span>
         </Link>
 

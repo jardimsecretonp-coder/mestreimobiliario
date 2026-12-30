@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "LandingConfig": {
+      "title": "LandingConfig",
+      "description": "Configuration for landing page copy, pricing, videos, and photo URLs.",
+      "type": "object",
+      "properties": {
+        "heroImageUrl": { "type": "string", "maxLength": 2048 },
+        "heroLeadTitle": { "type": "string", "maxLength": 300 },
+        "heroLeadSubtitle": { "type": "string", "maxLength": 1000 },
+        "heroTitle": { "type": "string", "maxLength": 300 },
+        "heroSubtitle": { "type": "string", "maxLength": 1000 },
+        "priceDe": { "type": "string", "maxLength": 80 },
+        "pricePor": { "type": "string", "maxLength": 80 },
+        "priceAvista": { "type": "string", "maxLength": 80 },
+        "ctaText": { "type": "string", "maxLength": 120 },
+        "videoBackgroundUrl": { "type": "string", "maxLength": 2048 },
+        "vslVideoUrl": { "type": "string", "maxLength": 2048 },
+        "vslCoverUrl": { "type": "string", "maxLength": 2048 },
+        "feature1CoverUrl": { "type": "string", "maxLength": 2048 },
+        "feature2CoverUrl": { "type": "string", "maxLength": 2048 },
+        "feature3CoverUrl": { "type": "string", "maxLength": 2048 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "instructorTitle": { "type": "string", "maxLength": 160 },
+        "instructorBio": { "type": "string", "maxLength": 2000 },
+        "instructorBio2": { "type": "string", "maxLength": 2000 },
+        "instructorPhotoUrl": { "type": "string", "maxLength": 2048 },
+        "moduleCovers": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "Course module metadata and cover images displayed on the landing page and members area.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "order": { "type": "number" },
+        "published": { "type": "boolean" },
+        "thumbnail": { "type": "string", "maxLength": 2048 },
+        "moduleCoverUrl": { "type": "string", "maxLength": 2048 },
+        "salesCoverUrl": { "type": "string", "maxLength": 2048 }
+      },
+      "required": ["id", "title", "order"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Individual video lesson within a course module.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "moduleId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "videoUrl": { "type": "string", "maxLength": 2048 },
+        "thumbnail": { "type": "string", "maxLength": 2048 },
+        "order": { "type": "number" },
+        "published": { "type": "boolean" }
+      },
+      "required": ["id", "moduleId", "title"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Student or admin account record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["student", "admin", "customer"] },
+        "status": { "type": "string", "maxLength": 40 },
+        "plan": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["email"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Course enrollment or store checkout order.",
+      "type": "object",
+      "properties": {
+        "orderType": { "type": "string", "enum": ["course", "store"] },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 200 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "status": { "type": "string", "maxLength": 40 },
+        "value": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/LandingConfig" },
+      "description": "Public landing page copy, pricing, and image URLs (document id: main)."
+    },
+    "/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Course modules displayed on the landing page carousel and members area."
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Course lessons linked to modules."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Student accounts and access status."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Checkout orders synced with Asaas."
+    }
+  }
+}

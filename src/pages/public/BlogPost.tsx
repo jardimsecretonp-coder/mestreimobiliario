@@ -42,7 +42,7 @@ export default function BlogPost() {
   // Update dynamic page title and meta description
   useEffect(() => {
     if (article) {
-      document.title = `${article.title} | Blog Mestre Abelheiro`;
+      document.title = `${article.title} | Blog Mestre Alto Padrão`;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
         metaDesc.setAttribute('content', article.excerpt);
@@ -57,7 +57,7 @@ export default function BlogPost() {
   };
 
   const handleShareWhatsApp = () => {
-    const text = encodeURIComponent(`*${article?.title}*\n\nLeia este guia completo no Blog do Mestre Abelheiro:\n${window.location.href}`);
+    const text = encodeURIComponent(`*${article?.title}*\n\nLeia este guia completo no Blog do Mestre Alto Padrão:\n${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
 
@@ -81,7 +81,7 @@ export default function BlogPost() {
 
   const fullImageUrl = article.image.startsWith('http') 
     ? article.image 
-    : `https://www.mestreabelheiro.com.br${article.image}`;
+    : `https://www.mestrealtopadrao.com.br${article.image}`;
 
   // Schema.org BlogPosting Structured Data for Google
   const structuredData = {
@@ -99,15 +99,15 @@ export default function BlogPost() {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Mestre Abelheiro',
+      name: 'Mestre Alto Padrão',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.mestreabelheiro.com.br/mestre-abelheiro-capa.png'
+        url: 'https://www.mestrealtopadrao.com.br/favicon.ico'
       }
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://www.mestreabelheiro.com.br/blog/${article.slug}`
+      '@id': `https://www.mestrealtopadrao.com.br/blog/${article.slug}`
     }
   };
 
@@ -124,7 +124,7 @@ export default function BlogPost() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 group">
             <Hexagon className="w-8 h-8 text-amber-500 transition-transform group-hover:rotate-12" fill="currentColor" />
-            <span className="text-xl font-serif font-bold tracking-wide text-zinc-100">MESTRE ABELHEIRO</span>
+            <span className="text-xl font-serif font-bold tracking-wide text-zinc-100">MESTRE ALTO PADRÃO</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
@@ -301,7 +301,7 @@ export default function BlogPost() {
             <h4 className="font-serif font-bold text-lg text-zinc-100 mb-1">{article.author.name}</h4>
             <p className="text-xs text-amber-500 font-semibold mb-3">{article.author.role}</p>
             <p className="text-xs md:text-sm text-zinc-400 leading-relaxed">
-              Dedicado ao resgate, manejo sustentável e multiplicação de abelhas nativas sem ferrão em todo o Brasil. Fundador da Escola Mestre Abelheiro, com mais de 10 anos de experiência prática em meliponários.
+              Especialista em vendas imobiliárias de médio e alto padrão e mentor do programa Mestre Alto Padrão, com mais de 10 anos de atuação prática em negociações, prospecção ativa e fechamentos.
             </p>
           </div>
         </div>
@@ -371,7 +371,7 @@ export default function BlogPost() {
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <Hexagon className="w-5 h-5 text-amber-500" fill="currentColor" />
-            <span className="font-serif font-bold text-zinc-300">MESTRE ABELHEIRO</span>
+            <span className="font-serif font-bold text-zinc-300">MESTRE ALTO PADRÃO</span>
             <span>— Todos os direitos reservados.</span>
           </div>
           <div className="flex items-center gap-6">

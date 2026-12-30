@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, browserPopupRedirectResolver } from 'firebase/auth';
-import { initializeFirestore, getFirestore, setLogLevel } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, setLogLevel, doc, getDocFromServer } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -9,26 +9,65 @@ try {
 } catch {}
 
 const fullConfig = {
-  apiKey: (firebaseConfig as any).apiKey || "AIzaSyD-DummyKeyForMestreImobiliarioFallback12345",
-  authDomain: (firebaseConfig as any).authDomain || `${firebaseConfig.projectId || 'mestre-imobiliario-5071c'}.firebaseapp.com`,
-  projectId: firebaseConfig.projectId || "mestre-imobiliario-5071c",
-  storageBucket: (firebaseConfig as any).storageBucket || `${firebaseConfig.projectId || 'mestre-imobiliario-5071c'}.firebasestorage.app`,
-  messagingSenderId: (firebaseConfig as any).messagingSenderId || "1234567890",
-  appId: (firebaseConfig as any).appId || "1:1234567890:web:abcdef"
+  apiKey: (firebaseConfig as any).apiKey,
+  authDomain: (firebaseConfig as any).authDomain || `${firebaseConfig.projectId}.firebaseapp.com`,
+  projectId: firebaseConfig.projectId,
+  storageBucket: (firebaseConfig as any).storageBucket || `${firebaseConfig.projectId}.firebasestorage.app`,
+  messagingSenderId: (firebaseConfig as any).messagingSenderId,
+  appId: (firebaseConfig as any).appId
 };
 
 const app = getApps().length ? getApp() : initializeApp(fullConfig);
 
+// CRITICAL: firebase-applet-config.json provides `firestoreDatabaseId` (not `databaseId`)
+const resolvedDatabaseId =
+  (firebaseConfig as any).firestoreDatabaseId ||
+  (firebaseConfig as any).databaseId ||
+  '(default)';
+
 let firestoreDb;
 try {
-  firestoreDb = initializeFirestore(app, {
-    ignoreUndefinedProperties: true
-  }, (firebaseConfig as any).databaseId || '(default)');
+  firestoreDb = initializeFirestore(
+    app,
+    {
+      ignoreUndefinedProperties: true
+    },
+    resolvedDatabaseId
+  );
 } catch {
-  firestoreDb = getFirestore(app, (firebaseConfig as any).databaseId || '(default)');
+  firestoreDb = getFirestore(app, resolvedDatabaseId);
 }
 
 export const db = firestoreDb;
+export const activeFirestoreDatabaseId = resolvedDatabaseId;
+export const activeFirebaseProjectId = firebaseConfig.projectId;
+export const activeStorageBucket = fullConfig.storageBucket;
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
 
 let authInstance: any;
 try {
@@ -38,12 +77,51 @@ try {
   authInstance = {
     currentUser: null,
     onAuthStateChanged: (cb: any) => { cb(null); return () => {}; },
-    signInWithPopup: async () => { throw new Error('Autenticação indisponível sem API Key.'); },
+    signInWithPopup: async () => { throw new Error('Autenticação indisponível.'); },
     signOut: async () => {}
   };
 }
 
 export const auth = authInstance;
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider: any) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+// Startup connection validation
+async function testConnection() {
+  if (typeof window === 'undefined') return;
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration (Firestore client is offline).');
+    }
+  }
+}
+testConnection();
 
 let storageInstance;
 try {

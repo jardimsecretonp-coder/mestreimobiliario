@@ -123,7 +123,7 @@ export default function Dashboard() {
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [copiedReport, setCopiedReport] = useState(false);
 
-  // Stores sincronizados do Mestre Abelheiro
+  // Stores sincronizados do Mestre Alto Padrão
   const course = getStoredCourse();
   const lessons = getStoredLessons();
   const modules = getStoredModules();
@@ -154,8 +154,8 @@ export default function Dashboard() {
       console.warn('Firestore quota or connection error in Dashboard, using cached/fallback mock data:', err);
       // Fallback robusto para garantir funcionamento mesmo quando Firestore excede a cota gratuita
       const fallbackOrders: StoreOrder[] = [
-        { id: 'ord_1', orderType: 'course', customerName: 'Jose Henrique de Almeida Ribeiro', customerEmail: 'josehenrique9025@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 97, createdAt: '2026-10-25T02:00:31.898Z', items: [{ name: 'Curso Mestre Abelheiro Completo', price: 97, quantity: 1 }] },
-        { id: 'ord_2', orderType: 'course', customerName: 'Livia Ferreira', customerEmail: 'liviabiomarinha1@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 97, createdAt: '2026-11-08T22:43:32.968Z', items: [{ name: 'Curso Mestre Abelheiro Completo', price: 97, quantity: 1 }] },
+        { id: 'ord_1', orderType: 'course', customerName: 'Jose Henrique de Almeida Ribeiro', customerEmail: 'josehenrique9025@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 97, createdAt: '2026-10-25T02:00:31.898Z', items: [{ name: 'Curso Mestre Alto Padrão Completo', price: 97, quantity: 1 }] },
+        { id: 'ord_2', orderType: 'course', customerName: 'Livia Ferreira', customerEmail: 'liviabiomarinha1@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 97, createdAt: '2026-11-08T22:43:32.968Z', items: [{ name: 'Curso Mestre Alto Padrão Completo', price: 97, quantity: 1 }] },
         { id: 'ord_3', orderType: 'store', customerName: 'Cliente Loja 1', customerEmail: 'cliente1@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 60, createdAt: '2026-10-29T19:54:24.118Z', items: [{ name: 'Entrada anti-predador', price: 14, quantity: 4 }] },
         { id: 'ord_4', orderType: 'store', customerName: 'Cliente Loja 2', customerEmail: 'cliente2@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 67.8, createdAt: '2026-11-08T18:26:25.162Z', items: [{ name: 'Atrativo para captura 200ml', price: 40, quantity: 1 }] },
         { id: 'ord_5', orderType: 'store', customerName: 'Cliente Loja 3', customerEmail: 'cliente3@gmail.com', paymentMethod: 'PIX', status: 'RECEIVED', totalAmount: 208.17, createdAt: '2026-10-31T19:41:21.854Z', items: [{ name: 'Entrada anti-predador', price: 14, quantity: 10 }] }
@@ -363,7 +363,7 @@ export default function Dashboard() {
       if (Array.isArray(o.items) && o.items.length > 0) {
         o.items.forEach(it => {
           const rawName = (it.name || it.title || 'Produto Loja').trim();
-          if (rawName.toLowerCase().includes('curso mestre abelheiro')) return;
+          if (rawName.toLowerCase().includes('curso mestre abelheiro') || rawName.toLowerCase().includes('curso mestre alto')) return;
 
           const qty = Number(it.quantity) || 1;
           const price = Number(it.price) || (it.subtotal ? it.subtotal / qty : 0);
@@ -551,7 +551,7 @@ export default function Dashboard() {
 
   // Texto formatado para o fechamento executivo
   const generateFechamentoText = () => {
-    return `📊 *FECHAMENTO FINANCEIRO & MARKETING — MESTRE ABELHEIRO*
+    return `📊 *FECHAMENTO FINANCEIRO & MARKETING — MESTRE ALTO PADRÃO*
 📅 Data de Emissão: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
 
 💰 *TOTAL CONSOLIDADO NA PLATAFORMA:*
@@ -733,7 +733,7 @@ ${storeProductRanking.map((p, i) => `${i + 1}º ${p.name}: ${p.qty} un. vendidas
               </div>
               <div>
                 <h2 className="text-xl font-black text-zinc-900 tracking-tight flex items-center gap-2">
-                  <span>1. Curso Online — Mestre Abelheiro</span>
+                  <span>1. Curso Online — Mestre Alto Padrão</span>
                   <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
                     Infoproduto
                   </span>

@@ -49,7 +49,7 @@ export const MemberStore: React.FC = () => {
 
   const handleWhatsAppOrder = (p: Product) => {
     const message = encodeURIComponent(
-      `Olá! Sou aluno da Escola Mestre Abelheiro e gostaria de adquirir o produto: "${p.title}" (R$ ${p.price.toFixed(2)}).`
+      `Olá! Sou aluno do Mestre Alto Padrão e gostaria de adquirir o produto: "${p.title}" (R$ ${p.price.toFixed(2)}).`
     );
     window.open(`https://wa.me/5511999999999?text=${message}`, '_blank');
   };
@@ -62,7 +62,7 @@ export const MemberStore: React.FC = () => {
           <div className="relative z-10 max-w-2xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Loja Oficial Mestre Abelheiro</span>
+              <span>Loja Oficial Mestre Alto Padrão</span>
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Materiais & Caixas para Meliponicultura

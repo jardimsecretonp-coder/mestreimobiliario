@@ -99,7 +99,7 @@ export default function AffiliateDashboard() {
           </div>
           <h2 className="text-xl font-bold text-white mb-2">Acesso Não Autorizado</h2>
           <p className="text-sm text-zinc-400 mb-4 leading-relaxed">
-            A conta Google conectada (<strong>{user.email}</strong>) ainda não está cadastrada como afiliado ativo do Mestre Abelheiro.
+            A conta Google conectada (<strong>{user.email}</strong>) ainda não está cadastrada como afiliado ativo do Mestre Alto Padrão.
           </p>
           <p className="text-xs text-zinc-500 mb-6">
             Se você solicitou a afiliação, entre em contato com a nossa equipe para solicitar a aprovação do seu link.
@@ -141,7 +141,7 @@ export default function AffiliateDashboard() {
             <Link to="/" className="flex items-center gap-2 hover:opacity-85 transition-opacity">
               <Hexagon className="w-7 h-7 text-amber-500" fill="currentColor" />
               <span className="font-bold text-white tracking-wide text-sm sm:text-base hidden sm:inline">
-                MESTRE ABELHEIRO
+                MESTRE ALTO PADRÃO
               </span>
             </Link>
             <span className="text-zinc-600 hidden sm:inline">/</span>

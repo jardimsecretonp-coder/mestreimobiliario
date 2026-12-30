@@ -37,7 +37,7 @@ export const blogArticles: BlogArticle[] = [
     content: `
 O mercado imobiliário de alto padrão não se move por preço, mas sim por exclusividade, confiança e atendimento impecável. Quando um cliente busca um imóvel de luxo, ele não está comprando apenas metros quadrados; ele está adquirindo um estilo de vida e uma reserva de valor segura.
 
-Neste artigo, vamos revelar os três pilares fundamentais ensinados no **Mestre Imobiliário** para você conquistar a confiança de clientes classe A desde o primeiro contato.
+Neste artigo, vamos revelar os três pilares fundamentais ensinados no **Mestre Alto Padrão** para você conquistar a confiança de clientes classe A desde o primeiro contato.
 
 ---
 
@@ -55,7 +55,7 @@ Não existe nada mais amador do que um corretor que precisa consultar o folder o
 ### 3. O Fechamento sem Pressão
 A venda de luxo exige paciência estratégica. O excesso de pressão gera desconfiança. Conduza o cliente através de perguntas de alinhamento até que a decisão pareça natural para ele.
 
-> **Dica do Mestre:** No **Curso Mestre Imobiliário**, você tem acesso a scripts exatos de abordagem para WhatsApp e telefone validados pelos maiores bilionários do setor imobiliário brasileiro.
+> **Dica do Mestre:** No **Curso Mestre Alto Padrão**, você tem acesso a scripts exatos de abordagem para WhatsApp e telefone validados pelos maiores bilionários do setor imobiliário brasileiro.
     `
   },
   {

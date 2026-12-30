@@ -91,7 +91,7 @@ export default function UsersAdmin() {
             phone: data.phone || '',
             role: data.role || 'student',
             status: data.status || 'Ativo',
-            plan: data.plan || 'Curso Mestre Abelheiro',
+            plan: data.plan || 'Curso Mestre Alto Padrão',
             notes: data.notes || '',
             progress: data.progress || 0,
             lastAccess: data.lastAccess || null,
@@ -563,7 +563,7 @@ export default function UsersAdmin() {
                       {/* Plano / Curso */}
                       <td className="py-4 px-6 text-zinc-600 text-xs">
                         <div className="font-medium text-zinc-800">
-                          {user.plan || 'Curso Mestre Abelheiro'}
+                          {user.plan || 'Curso Mestre Alto Padrão'}
                         </div>
                         {user.notes && (
                           <div className="text-[11px] text-zinc-400 truncate max-w-xs mt-0.5" title={user.notes}>
@@ -742,7 +742,7 @@ export default function UsersAdmin() {
                   className="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-xl bg-zinc-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all"
                 >
                   <option value="Curso Completo — Acesso Vitalício">Curso Completo — Acesso Vitalício</option>
-                  <option value="Curso Mestre Abelheiro — Anual">Curso Mestre Abelheiro — Anual</option>
+                  <option value="Curso Mestre Alto Padrão — Anual">Curso Mestre Alto Padrão — Anual</option>
                   <option value="Turma Presencial + Plataforma Online">Turma Presencial + Plataforma Online</option>
                   <option value="Acesso Cortesia / Parceiro">Acesso Cortesia / Parceiro</option>
                 </select>

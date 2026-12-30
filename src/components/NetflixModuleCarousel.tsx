@@ -18,6 +18,7 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const isHoveredRef = useRef(false);
+  const isTouchingRef = useRef(false);
   const isInteractingRef = useRef(false);
   const resumeTimerRef = useRef<number | null>(null);
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
@@ -33,14 +34,14 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
 
     let rafId = 0;
     let lastTime = performance.now();
-    const SPEED_PX_PER_SEC = 46;
+    const SPEED_PX_PER_SEC = 44;
 
     const step = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
       const el = trackRef.current;
-      if (el && !isHoveredRef.current && !isInteractingRef.current) {
+      if (el && !isHoveredRef.current && !isTouchingRef.current && !isInteractingRef.current) {
         const halfWidth = el.scrollWidth / 2;
         if (halfWidth > 0) {
           el.scrollLeft += SPEED_PX_PER_SEC * dt;
@@ -62,7 +63,7 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
     };
   }, []);
 
-  const pauseTemporarily = (ms = 2400) => {
+  const pauseTemporarily = (ms = 3200) => {
     isInteractingRef.current = true;
     if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
     resumeTimerRef.current = window.setTimeout(() => {
@@ -73,9 +74,9 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
   const scrollByCard = (direction: 'left' | 'right') => {
     const el = trackRef.current;
     if (!el) return;
-    pauseTemporarily(2600);
+    pauseTemporarily(3200);
     const halfWidth = el.scrollWidth / 2;
-    const distance = 330;
+    const distance = Math.min(el.clientWidth * 0.8, 330);
 
     if (direction === 'left' && el.scrollLeft < distance && halfWidth > 0) {
       el.scrollLeft += halfWidth;
@@ -87,26 +88,25 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
     });
   };
 
-  // Duplicate array for seamless infinite horizontal looping
   const loopedModules = [...modules, ...modules];
 
   return (
-    <div className="relative">
+    <div className="relative w-full">
       {/* Header Controls Row */}
-      <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-10">
+        <div className="max-w-2xl min-w-0">
+          <p className="text-sm font-semibold text-[#0F2942] mb-2 tracking-tight">
             Grade curricular completa
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-[-0.03em] text-slate-900 leading-[1.08]">
+          <h2 className="font-display text-[1.75rem] sm:text-4xl md:text-[2.75rem] font-bold tracking-[-0.03em] text-slate-900 leading-[1.1]">
             9 módulos para dominar cada etapa da venda.
           </h2>
-          <p className="text-base text-slate-600 mt-3 leading-relaxed">
-            Explore os módulos abaixo — clique em qualquer capa para ver a ementa detalhada e as aulas liberadas imediatamente após a matrícula.
+          <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+            Deslize ou toque em qualquer capa para ver a ementa detalhada e as aulas liberadas imediatamente após a matrícula.
           </p>
         </div>
 
-        {/* Clean Carousel Navigation Controls */}
+        {/* Clean Carousel Navigation Controls — 44px touch targets */}
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-end">
           <button
             type="button"
@@ -148,7 +148,7 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
 
       {/* Full-bleed Netflix-Style Horizontal Poster Stage */}
       <div
-        className="relative"
+        className="relative w-full"
         onMouseEnter={() => {
           isHoveredRef.current = true;
         }}
@@ -168,9 +168,20 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
 
         <div
           ref={trackRef}
-          onTouchStart={() => pauseTemporarily(3500)}
-          onWheel={() => pauseTemporarily(2500)}
-          className="flex items-stretch gap-5 overflow-x-auto no-scrollbar px-6 lg:px-16 py-3"
+          onTouchStart={() => {
+            isTouchingRef.current = true;
+            pauseTemporarily(4200);
+          }}
+          onTouchEnd={() => {
+            isTouchingRef.current = false;
+            pauseTemporarily(4200);
+          }}
+          onTouchCancel={() => {
+            isTouchingRef.current = false;
+            pauseTemporarily(4200);
+          }}
+          onWheel={() => pauseTemporarily(2800)}
+          className="flex items-stretch gap-3.5 sm:gap-5 overflow-x-auto no-scrollbar px-4 sm:px-6 lg:px-16 py-3 touch-pan-x"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {loopedModules.map((mod, loopIdx) => {
@@ -188,10 +199,10 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
                 key={coverKey}
                 type="button"
                 onClick={() => onSelectModule(mod)}
-                className="group relative w-[265px] sm:w-[295px] md:w-[310px] aspect-[3/4] shrink-0 rounded-2xl overflow-hidden bg-slate-900 text-left ring-1 ring-slate-200/80 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2942] focus-visible:outline-offset-4"
+                className="group relative w-[76vw] max-w-[280px] sm:w-[290px] sm:max-w-none md:w-[310px] aspect-[3/4] shrink-0 rounded-2xl overflow-hidden bg-slate-900 text-left ring-1 ring-slate-200/80 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2942] focus-visible:outline-offset-4"
               >
                 {/* Poster Image */}
-                {!failedCovers[coverKey] ? (
+                {!failedCovers[coverUrl] ? (
                   <img
                     src={coverUrl}
                     alt={cleanTitle}
@@ -199,7 +210,7 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
                     loading="lazy"
                     decoding="async"
                     onError={() =>
-                      setFailedCovers((prev) => ({ ...prev, [coverKey]: true }))
+                      setFailedCovers((prev) => ({ ...prev, [coverUrl]: true }))
                     }
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
@@ -213,30 +224,30 @@ export const NetflixModuleCarousel: React.FC<NetflixModuleCarouselProps> = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-slate-950/15 transition-opacity duration-300" />
 
                 {/* Top Poster Header */}
-                <div className="absolute top-4 left-5 right-5 flex items-center justify-between">
-                  <span className="font-mono text-xs font-medium tracking-wider text-white/90 tabular-nums">
+                <div className="absolute top-3.5 left-4 right-4 sm:top-4 sm:left-5 sm:right-5 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] sm:text-xs font-medium tracking-wider text-white/90 tabular-nums truncate">
                     Módulo {modNumber}
                     {count > 0 && (
-                      <span className="text-white/60"> · {count} {count === 1 ? 'aula' : 'aulas'}</span>
+                      <span className="text-white/65"> · {count} {count === 1 ? 'aula' : 'aulas'}</span>
                     )}
                   </span>
-                  <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-80 group-hover:opacity-100 group-hover:bg-white group-hover:text-[#0F2942] transition-all duration-200">
+                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-90 group-hover:bg-white group-hover:text-[#0F2942] transition-all duration-200 shrink-0">
                     <ArrowUpRight className="w-4 h-4" />
                   </span>
                 </div>
 
                 {/* Bottom Poster Editorial Content */}
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex flex-col justify-end">
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 flex flex-col justify-end">
                   <span
                     aria-hidden="true"
-                    className="font-display text-4xl font-extrabold text-white/25 leading-none mb-2 tabular-nums select-none"
+                    className="font-display text-3xl sm:text-4xl font-extrabold text-white/25 leading-none mb-1.5 sm:mb-2 tabular-nums select-none"
                   >
                     {modNumber}
                   </span>
-                  <h3 className="font-display text-xl font-bold text-white leading-snug mb-2 group-hover:text-white transition-colors">
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-white leading-snug mb-1.5 sm:mb-2">
                     {cleanTitle}
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-slate-200/90 leading-relaxed line-clamp-2 mb-4">
+                  <p className="text-xs sm:text-[13px] text-slate-200/90 leading-relaxed line-clamp-2 mb-3.5 sm:mb-4">
                     {mod.description}
                   </p>
                   <div className="pt-3 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-white">

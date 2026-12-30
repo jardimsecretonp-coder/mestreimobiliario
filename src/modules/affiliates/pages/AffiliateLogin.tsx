@@ -45,7 +45,7 @@ export default function AffiliateLogin() {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-3 hover:opacity-90 transition-opacity">
             <Hexagon className="w-10 h-10 text-amber-500" fill="currentColor" />
-            <span className="text-xl font-bold tracking-wider text-white">MESTRE ABELHEIRO</span>
+            <span className="text-xl font-bold tracking-wider text-white">MESTRE ALTO PADRÃO</span>
           </Link>
           <div className="inline-block bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider mb-2">
             Programa de Afiliados
@@ -102,7 +102,7 @@ export default function AffiliateLogin() {
             <p className="text-xs text-zinc-400">
               Ainda não é um afiliado parceiro?{' '}
               <a
-                href="https://wa.me/5554999999999?text=Ol%C3%A1%2C%20gostaria%20de%20me%20tornar%20um%20afiliado%20do%20Mestre%20Abelheiro"
+                href="https://wa.me/5554999999999?text=Ol%C3%A1%2C%20gostaria%20de%20me%20tornar%20um%20afiliado%20do%20Mestre%20Alto%20Padr%C3%A3o"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-amber-400 hover:underline font-medium"
@@ -115,7 +115,7 @@ export default function AffiliateLogin() {
 
         <div className="mt-6 text-center">
           <Link to="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
-            ← Voltar para o site do Mestre Abelheiro
+            ← Voltar para o site do Mestre Alto Padrão
           </Link>
         </div>
       </div>

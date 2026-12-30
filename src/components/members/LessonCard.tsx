@@ -94,7 +94,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           </Link>
           <p className="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
             {lesson.description ||
-              'Conteúdo prático do programa Mestre Imobiliário para aplicação imediata em vendas.'}
+              'Conteúdo prático do programa Mestre Alto Padrão para aplicação imediata em vendas.'}
           </p>
         </div>
 

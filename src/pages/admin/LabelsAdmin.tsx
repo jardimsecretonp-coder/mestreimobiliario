@@ -136,7 +136,7 @@ export default function LabelsAdmin() {
       <html lang="pt-BR">
       <head>
         <meta charset="UTF-8">
-        <title>Etiquetas de Envio - Mestre Abelheiro</title>
+        <title>Etiquetas de Envio - Mestre Alto Padrão</title>
         <style>
           body { font-family: Arial, sans-serif; color: #111; margin: 0; padding: 20px; background: #fff; }
           .label-container { border: 2px solid #000; border-radius: 12px; padding: 24px; margin-bottom: 30px; page-break-inside: avoid; background: #fff; max-width: 700px; margin-left: auto; margin-right: auto; }
@@ -162,7 +162,7 @@ export default function LabelsAdmin() {
             <div class="label-container">
               <div class="header">
                 <div style="font-size: 10px; font-weight: bold; color: #666; text-transform: uppercase;">Remetente:</div>
-                <h4>MESTRE ABELHEIRO — LOJA OFICIAL</h4>
+                <h4>MESTRE ALTO PADRÃO — LOJA OFICIAL</h4>
                 <p>CNPJ: 62.487.773/0001-00 • Contato: (54) 99423-5848</p>
                 <p>Rua Antonio Schoeler, 4179 — Linha Imperial, Nova Petrópolis / RS</p>
               </div>
@@ -170,7 +170,7 @@ export default function LabelsAdmin() {
               <div class="destinatario">
                 <div class="dest-badge">DESTINATÁRIO</div>
                 <div style="float: right; font-size: 12px; font-weight: bold;">Tel: ${order.customerPhone || 'Não informado'}</div>
-                <div class="dest-name">${order.customerName || 'Cliente Mestre Abelheiro'}</div>
+                <div class="dest-name">${order.customerName || 'Cliente Mestre Alto Padrão'}</div>
                 <div style="font-size: 11px; color: #555; margin-bottom: 8px;">${order.customerEmail || ''}</div>
                 <div class="dest-address">
                   ${addr?.street || 'Endereço não informado'}, ${addr?.number || 'S/N'} ${addr?.complement ? `- ${addr.complement}` : ''}<br>
@@ -185,7 +185,7 @@ export default function LabelsAdmin() {
                   <ul style="margin: 4px 0 0 16px; padding: 0; color: #333;">
                     ${order.items && order.items.length > 0 
                       ? order.items.map(i => `<li>${i.quantity}x ${i.name}</li>`).join('') 
-                      : '<li>1x Produto Loja Mestre Abelheiro</li>'}
+                      : '<li>1x Produto Loja Mestre Alto Padrão</li>'}
                   </ul>
                 </div>
                 <div style="text-align: right;">
@@ -400,7 +400,7 @@ export default function LabelsAdmin() {
                   {/* Cabeçalho da Etiqueta: Remetente */}
                   <div className="border-b-2 border-dashed border-zinc-300 pb-3">
                     <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-0.5">Remetente:</div>
-                    <div className="font-bold text-xs text-zinc-800">MESTRE ABELHEIRO — LOJA OFICIAL</div>
+                    <div className="font-bold text-xs text-zinc-800">MESTRE ALTO PADRÃO — LOJA OFICIAL</div>
                     <div className="text-[11px] text-zinc-600">CNPJ: 62.487.773/0001-00 • Contato: (54) 99423-5848</div>
                     <div className="text-[11px] text-zinc-600">Rua Antonio Schoeler, 4179 — Linha Imperial, Nova Petrópolis / RS</div>
                   </div>
@@ -418,7 +418,7 @@ export default function LabelsAdmin() {
 
                     <div>
                       <div className="font-serif font-black text-lg text-zinc-900 tracking-tight">
-                        {order.customerName || 'Cliente Mestre Abelheiro'}
+                        {order.customerName || 'Cliente Mestre Alto Padrão'}
                       </div>
                       <div className="text-xs text-zinc-600">{order.customerEmail}</div>
                     </div>
@@ -446,7 +446,7 @@ export default function LabelsAdmin() {
                             </li>
                           ))
                         ) : (
-                          <li>1x Produto Loja Mestre Abelheiro</li>
+                          <li>1x Produto Loja Mestre Alto Padrão</li>
                         )}
                       </ul>
                     </div>

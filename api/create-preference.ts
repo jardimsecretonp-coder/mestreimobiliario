@@ -27,14 +27,14 @@ export default async function handler(req: any, res: any) {
     const preference = new Preference(mpClient);
     
     // Fallback origin if missing
-    const origin = req.headers.origin || (req.headers.host ? `https://${req.headers.host}` : 'https://www.mestreabelheiro.com.br');
+    const origin = req.headers.origin || (req.headers.host ? `https://${req.headers.host}` : 'https://www.mestrealtopadrao.com.br');
     
     const result = await preference.create({
       body: {
         items: [
           {
-            id: "curso-mestre-abelheiro",
-            title: "Curso Mestre Abelheiro Completo",
+            id: "curso-mestre-alto-padrao",
+            title: "Curso Mestre Alto Padrão Completo",
             quantity: 1,
             unit_price: 97.00
           }

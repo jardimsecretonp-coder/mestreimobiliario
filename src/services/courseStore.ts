@@ -61,14 +61,14 @@ export interface Product {
 // -------------------- Initial Real Data --------------------
 export const defaultCourse: Course = {
   id: 'curso-mestre-imobiliario',
-  title: 'Mestre Imobiliário — Treinamento para Corretores de Alta Performance',
+  title: 'Mestre Alto Padrão — Treinamento para Corretores de Alta Performance',
   description: 'Domine a prospecção ativa, técnicas avançadas de negociação, fechamento de alto padrão e gestão de carteira para multiplicar suas comissões no mercado imobiliário.',
   thumbnail: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80',
   totalLessons: 9,
   durationHours: 16,
   category: 'Vendas e Alta Performance Imobiliária',
   published: true,
-  instructor: 'Mestre Imobiliário',
+  instructor: 'Mestre Alto Padrão',
   instructorRole: 'Especialista em Vendas Imobiliárias e Alta Performance',
 };
 

@@ -41,7 +41,7 @@ export default function SuccessSignup() {
       const userRef = doc(db, 'users', user.uid);
       
       await setDoc(userRef, {
-        name: user.displayName || 'Aluno Mestre Imobiliário',
+        name: user.displayName || 'Aluno Mestre Alto Padrão',
         email: (user.email || registeredEmail || '').toLowerCase().trim(),
         role: 'student',
         status: 'Ativo',
@@ -79,7 +79,7 @@ export default function SuccessSignup() {
           Matrícula confirmada
         </h1>
         <p className="text-slate-600 mb-6 text-sm leading-relaxed">
-          Sua inscrição no <strong className="text-slate-900">Mestre Imobiliário</strong> foi aprovada. Conecte sua conta Google abaixo para entrar na área de membros:
+          Sua inscrição no <strong className="text-slate-900">Mestre Alto Padrão</strong> foi aprovada. Conecte sua conta Google abaixo para entrar na área de membros:
         </p>
 
         {registeredEmail && (

@@ -43,7 +43,7 @@ export const StreamingHero: React.FC<StreamingHeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Área de Membros · {courseTitle || 'Mestre Imobiliário'}
+              Área de Membros · {courseTitle || 'Mestre Alto Padrão'}
             </p>
 
             <h1 className="text-2xl sm:text-4xl font-serif font-semibold text-slate-900 tracking-tight leading-tight">

@@ -5,7 +5,7 @@ import { StoredAffiliateRef } from './types';
 // Default application base URL - adapts dynamically to current domain
 export const DEFAULT_APP_DOMAIN = typeof window !== 'undefined' 
   ? window.location.origin 
-  : 'https://mestreabelheiro.com.br';
+  : 'https://www.mestrealtopadrao.com.br';
 
 export const AFFILIATE_COOKIE_KEY = 'ma_aff_ref';
 export const AFFILIATE_STORAGE_KEY = 'mestre_abelheiro_affiliate_ref';

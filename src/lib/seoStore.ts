@@ -11,20 +11,52 @@ export interface SeoConfig {
 }
 
 export const DEFAULT_SEO_CONFIG: SeoConfig = {
-  title: 'Curso de Meliponicultura | Mestre Abelheiro - Criação de Abelhas Sem Ferrão',
-  description: 'Aprenda do zero como criar abelhas sem ferrão (Jataí, Mandaçaia e Uruçu). Curso completo de meliponicultura prática, caixas INPA, divisão de enxames e colheita de mel puro com certificado.',
-  keywords: 'meliponicultura, curso de meliponicultura, curso abelhas sem ferrão, como criar abelhas sem ferrão, abelha jataí, abelha mandaçaia, abelha uruçu amarela, caixa inpa, meliponário, mestre abelheiro, apicultura sem ferrão, criar abelhas em casa, mel de jataí',
-  canonicalUrl: 'https://www.mestreabelheiro.com.br/',
+  title: 'Mestre Alto Padrão — Formação Executiva para Corretores de Imóveis',
+  description:
+    'Formação prática em prospecção estruturada, negociação consultiva, atendimento de alto padrão e gestão de carteira para corretores de imóveis.',
+  keywords:
+    'mestre alto padrão, mestrealtopadrao, corretor de imóveis alto padrão, curso para corretores, vendas imobiliárias, captação de imóveis com exclusividade, fechamento imobiliário',
+  canonicalUrl: 'https://www.mestrealtopadrao.com.br/',
   googleSiteVerification: '3qitgjKAIF2wV4K8mKl89LgBG9r5HFhFWB4QK8-6Ldk',
-  ogImage: 'https://images.unsplash.com/photo-1587593655182-95f7004fcd2d?auto=format&fit=crop&w=1200&h=630&q=80',
+  ogImage: '/src/assets/images/hero_architecture_estate_1798597066642.jpg',
 };
+
+function sanitizeSeoConfig(raw?: Partial<SeoConfig> | null): SeoConfig {
+  if (!raw) return DEFAULT_SEO_CONFIG;
+  const legacyText = `${raw.title || ''} ${raw.description || ''} ${raw.canonicalUrl || ''}`.toLowerCase();
+  const isLegacyBrand =
+    legacyText.includes('abelheiro') ||
+    legacyText.includes('melipon') ||
+    legacyText.includes('mestre imobili') ||
+    legacyText.includes('mestreimobili');
+
+  if (isLegacyBrand) {
+    return {
+      ...DEFAULT_SEO_CONFIG,
+      googleSiteVerification: raw.googleSiteVerification || DEFAULT_SEO_CONFIG.googleSiteVerification,
+    };
+  }
+
+  return {
+    ...DEFAULT_SEO_CONFIG,
+    ...raw,
+    canonicalUrl:
+      raw.canonicalUrl && !raw.canonicalUrl.includes('mestreabelheiro') && !raw.canonicalUrl.includes('mestreimobiliario')
+        ? raw.canonicalUrl
+        : DEFAULT_SEO_CONFIG.canonicalUrl,
+    ogImage:
+      raw.ogImage && !raw.ogImage.includes('unsplash.com')
+        ? raw.ogImage
+        : DEFAULT_SEO_CONFIG.ogImage,
+  };
+}
 
 export function getStoredSeoConfig(): SeoConfig {
   if (typeof window === 'undefined') return DEFAULT_SEO_CONFIG;
   const stored = localStorage.getItem('seo_config');
   if (stored) {
     try {
-      return { ...DEFAULT_SEO_CONFIG, ...JSON.parse(stored) };
+      return sanitizeSeoConfig(JSON.parse(stored));
     } catch {}
   }
   return DEFAULT_SEO_CONFIG;
@@ -38,12 +70,12 @@ export async function fetchSeoConfig(): Promise<SeoConfig> {
     const snap = await getDoc(doc(db, 'settings', 'seo'));
     if (snap.exists()) {
       const data = snap.data() as Partial<SeoConfig>;
-      const merged = { ...DEFAULT_SEO_CONFIG, ...data };
+      const merged = sanitizeSeoConfig(data);
       localStorage.setItem('seo_config', JSON.stringify(merged));
       applySeoToDocument(merged);
       return merged;
     }
-  } catch (e) {
+  } catch {
     // Non-blocking firestore read
   }
 
@@ -53,7 +85,7 @@ export async function fetchSeoConfig(): Promise<SeoConfig> {
 
 export async function saveSeoConfig(config: Partial<SeoConfig>): Promise<SeoConfig> {
   const current = getStoredSeoConfig();
-  const updated: SeoConfig = { ...current, ...config };
+  const updated: SeoConfig = sanitizeSeoConfig({ ...current, ...config });
 
   if (typeof window !== 'undefined') {
     localStorage.setItem('seo_config', JSON.stringify(updated));
@@ -76,7 +108,6 @@ export function applySeoToDocument(config: SeoConfig) {
     document.title = config.title;
   }
 
-  // Update or create meta tags
   const setMeta = (name: string, content: string, isProperty = false) => {
     if (!content) return;
     const attr = isProperty ? 'property' : 'name';
@@ -93,6 +124,12 @@ export function applySeoToDocument(config: SeoConfig) {
   setMeta('keywords', config.keywords);
   setMeta('og:title', config.title, true);
   setMeta('og:description', config.description, true);
+  setMeta('og:url', config.canonicalUrl, true);
+
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical && config.canonicalUrl) {
+    canonical.setAttribute('href', config.canonicalUrl);
+  }
 
   if (config.ogImage) {
     setMeta('og:image', config.ogImage, true);
@@ -101,7 +138,6 @@ export function applySeoToDocument(config: SeoConfig) {
 
   if (config.googleSiteVerification) {
     let cleanCode = config.googleSiteVerification.trim();
-    // In case the user pasted the entire <meta ... content="xyz"> tag
     const match = cleanCode.match(/content=["']([^"']+)["']/);
     if (match) {
       cleanCode = match[1];

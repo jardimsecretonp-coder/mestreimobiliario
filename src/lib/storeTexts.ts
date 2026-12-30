@@ -99,15 +99,15 @@ export const DEFAULT_STORE_TEXTS: StoreTexts = {
   // Contato
   whatsappNumber: '5511999999999',
   whatsappDisplay: '(11) 99999-9999',
-  whatsappDefaultMsg: 'Olá! Gostaria de tirar uma dúvida sobre os produtos do Mestre Abelheiro.',
-  supportEmail: 'contato@mestreabelheiro.com.br',
+  whatsappDefaultMsg: 'Olá! Gostaria de tirar uma dúvida sobre os produtos do Mestre Alto Padrão.',
+  supportEmail: 'contato@mestrealtopadrao.com.br',
   businessHours: 'Segunda a Sexta, das 8h às 18h',
 
   // Rodapé
   footerBio: 'Criação racional e sustentável de abelhas nativas sem ferrão. Conhecimento técnico, materiais selecionados e produtos puros da colmeia.',
   footerSecurityText: 'Compra 100% Segura e Garantida',
   footerPaymentInfo: 'Ambiente criptografado com certificado SSL para proteção integral dos seus dados.',
-  copyrightText: 'Mestre Abelheiro. Todos os direitos reservados.',
+  copyrightText: 'Mestre Alto Padrão. Todos os direitos reservados.',
 };
 
 const STORAGE_KEY = 'mestre_abelheiro_store_texts';

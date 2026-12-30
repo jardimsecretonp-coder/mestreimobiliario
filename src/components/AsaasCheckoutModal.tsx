@@ -116,7 +116,7 @@ export function AsaasCheckoutModal({
           cpfCnpj: cpf.replace(/\D/g, ''),
           phone: phone.trim(),
           value: finalPriceValue,
-          description: customTitle || 'Curso Mestre Imobiliário Completo — Acesso Vitalício'
+          description: customTitle || 'Curso Mestre Alto Padrão Completo — Acesso Vitalício'
         })
       });
 
@@ -143,7 +143,7 @@ export function AsaasCheckoutModal({
           customerCpf: cpf.replace(/\D/g, ''),
           items: [{
             productId: 'curso_completo',
-            name: customTitle || 'Curso Mestre Imobiliário Completo',
+            name: customTitle || 'Curso Mestre Alto Padrão Completo',
             price: finalPriceValue,
             quantity: 1,
             subtotal: finalPriceValue
@@ -254,7 +254,7 @@ export function AsaasCheckoutModal({
           cpfCnpj: cpf.replace(/\D/g, ''),
           phone: phone.trim(),
           value: finalPriceValue,
-          description: customTitle || 'Curso Mestre Imobiliário Completo — Acesso Vitalício',
+          description: customTitle || 'Curso Mestre Alto Padrão Completo — Acesso Vitalício',
           orderType: 'course'
         })
       });
@@ -274,7 +274,7 @@ export function AsaasCheckoutModal({
           customerCpf: cpf.replace(/\D/g, ''),
           items: [{
             productId: 'curso_completo',
-            name: customTitle || 'Curso Mestre Imobiliário Completo',
+            name: customTitle || 'Curso Mestre Alto Padrão Completo',
             price: finalPriceValue,
             quantity: 1,
             subtotal: finalPriceValue
@@ -306,31 +306,31 @@ export function AsaasCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] transition-opacity" onClick={onClose} />
 
-      <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-10 flex flex-col max-h-[92vh]">
-        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0F2942]">
+      <div className="relative w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden z-10 flex flex-col max-h-[94dvh]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-slate-200 shrink-0 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0F2942] shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-slate-900 font-semibold text-sm sm:text-base">Matrícula segura</h3>
-              <p className="text-slate-500 text-xs">Pagamento criptografado via Asaas</p>
+            <div className="min-w-0">
+              <h3 className="text-slate-900 font-semibold text-sm sm:text-base truncate">Matrícula segura</h3>
+              <p className="text-slate-500 text-xs truncate">Pagamento criptografado via Asaas</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar janela de matrícula"
-            className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
           {isPaymentConfirmed ? (
             <div className="py-8 text-center space-y-4">
               <div className="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
@@ -338,7 +338,7 @@ export function AsaasCheckoutModal({
               </div>
               <h4 className="text-slate-900 font-serif font-semibold text-xl">Pagamento confirmado</h4>
               <p className="text-slate-600 text-sm max-w-xs mx-auto leading-relaxed">
-                Seu acesso ao <strong className="text-slate-900">Mestre Imobiliário</strong> foi liberado. Redirecionando para a área do aluno...
+                Seu acesso ao <strong className="text-slate-900">Mestre Alto Padrão</strong> foi liberado. Redirecionando para a área do aluno...
               </p>
               <div className="pt-2">
                 <Loader2 className="w-5 h-5 animate-spin text-[#0F2942] mx-auto" />
@@ -392,15 +392,15 @@ export function AsaasCheckoutModal({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-4">
-                <div>
-                  <h4 className="text-slate-900 font-semibold text-sm sm:text-base">
-                    {customTitle || 'Mestre Imobiliário — Curso Completo'}
+              <div className="p-3.5 sm:p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h4 className="text-slate-900 font-semibold text-sm sm:text-base leading-snug">
+                    {customTitle || 'Mestre Alto Padrão — Curso Completo'}
                   </h4>
                   <p className="text-xs text-slate-600 mt-0.5">Acesso completo · 9 módulos · Certificado</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-slate-900 font-semibold text-lg font-mono tabular-nums">{finalPriceDisplay}</span>
+                  <span className="text-slate-900 font-semibold text-base sm:text-lg font-mono tabular-nums">{finalPriceDisplay}</span>
                   <p className="text-[11px] text-slate-500 tabular-nums">{installmentsDisplay}</p>
                 </div>
               </div>
@@ -412,30 +412,30 @@ export function AsaasCheckoutModal({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setPaymentTab('pix')}
-                  className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`min-h-[42px] py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     paymentTab === 'pix'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <QrCode className="w-4 h-4" />
-                  <span>PIX à vista</span>
+                  <QrCode className="w-4 h-4 shrink-0" />
+                  <span className="whitespace-nowrap">PIX à vista</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentTab('card')}
-                  className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`min-h-[42px] py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     paymentTab === 'card'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <CreditCard className="w-4 h-4" />
-                  <span>Cartão de crédito</span>
+                  <CreditCard className="w-4 h-4 shrink-0" />
+                  <span className="whitespace-nowrap">Cartão (12x)</span>
                 </button>
               </div>
 
@@ -456,11 +456,12 @@ export function AsaasCheckoutModal({
                   </label>
                   <input
                     type="text"
+                    autoComplete="name"
                     required
                     placeholder="Seu nome completo"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                   />
                 </div>
 
@@ -471,11 +472,12 @@ export function AsaasCheckoutModal({
                     </label>
                     <input
                       type="email"
+                      autoComplete="email"
                       required
                       placeholder="seu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                     />
                   </div>
                   <div>
@@ -483,12 +485,14 @@ export function AsaasCheckoutModal({
                       WhatsApp / Telefone
                     </label>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       required
                       placeholder="(11) 99999-9999"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                     />
                   </div>
                 </div>
@@ -499,12 +503,13 @@ export function AsaasCheckoutModal({
                   </label>
                   <input
                     type="text"
+                    inputMode="numeric"
                     required
                     placeholder="000.000.000-00"
                     maxLength={14}
                     value={cpf}
                     onChange={(e) => setCpf(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                   />
                 </div>
 
@@ -513,7 +518,7 @@ export function AsaasCheckoutModal({
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
+                      className="w-full min-h-[48px] bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
                     >
                       {loading ? (
                         <>
@@ -522,7 +527,7 @@ export function AsaasCheckoutModal({
                         </>
                       ) : (
                         <>
-                          <QrCode className="w-4 h-4" />
+                          <QrCode className="w-4 h-4 shrink-0" />
                           <span>Gerar PIX de {finalPriceDisplay}</span>
                         </>
                       )}
@@ -537,7 +542,7 @@ export function AsaasCheckoutModal({
                       type="button"
                       onClick={handleProceedToAsaasLink}
                       disabled={loading}
-                      className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
+                      className="w-full min-h-[48px] bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
                     >
                       {loading ? (
                         <>
@@ -546,9 +551,9 @@ export function AsaasCheckoutModal({
                         </>
                       ) : (
                         <>
-                          <CreditCard className="w-4 h-4" />
+                          <CreditCard className="w-4 h-4 shrink-0" />
                           <span>Pagar no cartão (até 12x)</span>
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-4 h-4 shrink-0" />
                         </>
                       )}
                     </button>
@@ -562,7 +567,7 @@ export function AsaasCheckoutModal({
           )}
         </div>
 
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
+        <div className="px-4 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 shrink-0">
           <div className="flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-[#0F2942]" />
             <span>Processado via Asaas</span>

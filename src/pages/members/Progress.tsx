@@ -49,7 +49,7 @@ export const MemberProgress: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 text-[#0F2942] text-xs font-semibold uppercase tracking-wider mb-1.5">
                 <Award className="w-4 h-4" />
-                <span>Mestre Imobiliário</span>
+                <span>Mestre Alto Padrão</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-slate-900 tabular-nums">
                 {percentage}%{' '}

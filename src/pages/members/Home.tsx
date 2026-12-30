@@ -194,7 +194,7 @@ export const MemberHome: React.FC = () => {
         <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-2.5">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-slate-600">
-              <span className="font-semibold text-slate-900">Gestão · Mestre Imobiliário</span>
+              <span className="font-semibold text-slate-900">Gestão · Mestre Alto Padrão</span>
               <span className="hidden sm:inline text-slate-300">|</span>
               <span className="hidden sm:inline tabular-nums">
                 {lessons.length} aulas em {modules.length} módulos

@@ -81,7 +81,7 @@ export default function Login() {
         const leadData = foundLead.data();
         // Auto-cadastra na coleção 'users' para garantir acesso instantâneo
         const newUserData = {
-          name: leadData.name || 'Aluno Mestre Imobiliário',
+          name: leadData.name || 'Aluno Mestre Alto Padrão',
           email: clean,
           phone: leadData.phone || '',
           role: 'student',
@@ -121,7 +121,7 @@ export default function Login() {
       if (foundOrder) {
         const orderData = foundOrder.data();
         const newUserData = {
-          name: orderData.customerName || 'Aluno Mestre Imobiliário',
+          name: orderData.customerName || 'Aluno Mestre Alto Padrão',
           email: clean,
           phone: orderData.customerPhone || '',
           role: 'student',
@@ -208,7 +208,7 @@ export default function Login() {
 
       // Checa se o acesso está explicitamente bloqueado
       if (userData.status === 'Inativo' || userData.status === 'Bloqueado') {
-        setError('Seu acesso está inativo ou suspenso. Entre em contato com o suporte do Mestre Imobiliário.');
+        setError('Seu acesso está inativo ou suspenso. Entre em contato com o suporte do Mestre Alto Padrão.');
         setLoading(false);
         return;
       }
@@ -237,8 +237,8 @@ export default function Login() {
         id: docId,
         uid: userData.authUid || docId,
         email: cleanEmail,
-        name: userData.name || 'Aluno Mestre Imobiliário',
-        displayName: userData.name || 'Aluno Mestre Imobiliário',
+        name: userData.name || 'Aluno Mestre Alto Padrão',
+        displayName: userData.name || 'Aluno Mestre Alto Padrão',
         role: userData.role || 'student',
         status: userData.status || 'Ativo',
         plan: userData.plan || 'Curso Completo — Acesso Vitalício',
@@ -289,14 +289,14 @@ export default function Login() {
         try {
           await setDoc(doc(db, 'admins', user.uid), {
             email: userEmail,
-            name: user.displayName || 'Mestre Imobiliário',
+            name: user.displayName || 'Mestre Alto Padrão',
             role: 'admin',
             updatedAt: new Date().toISOString()
           }, { merge: true });
 
           await setDoc(doc(db, 'users', user.uid), {
             email: userEmail,
-            name: user.displayName || 'Mestre Imobiliário',
+            name: user.displayName || 'Mestre Alto Padrão',
             role: 'admin',
             updatedAt: new Date().toISOString()
           }, { merge: true });
@@ -351,7 +351,7 @@ export default function Login() {
 
       if (userData) {
         if (userData.status === 'Inativo' || userData.status === 'Bloqueado') {
-          setError('Seu acesso está inativo ou suspenso. Entre em contato com o suporte do Mestre Imobiliário.');
+          setError('Seu acesso está inativo ou suspenso. Entre em contato com o suporte do Mestre Alto Padrão.');
           return;
         }
 
@@ -359,8 +359,8 @@ export default function Login() {
           id: userDocId,
           uid: user.uid,
           email: userEmail,
-          name: user.displayName || userData.name || 'Aluno Mestre Imobiliário',
-          displayName: user.displayName || userData.name || 'Aluno Mestre Imobiliário',
+          name: user.displayName || userData.name || 'Aluno Mestre Alto Padrão',
+          displayName: user.displayName || userData.name || 'Aluno Mestre Alto Padrão',
           role: userData.role || 'student',
           status: userData.status || 'Ativo',
           plan: userData.plan || 'Curso Completo — Acesso Vitalício',
@@ -409,7 +409,7 @@ export default function Login() {
             to="/"
             className="inline-block font-serif text-xl font-semibold tracking-tight text-slate-900 mb-4 hover:text-[#0F2942] transition-colors"
           >
-            Mestre Imobiliário
+            Mestre Alto Padrão
           </Link>
           <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-slate-900 mb-2">
             Área do Aluno

@@ -8,7 +8,7 @@ export default function Certificate() {
   const [completedCount, setCompletedCount] = useState(0);
   const totalLessons = getStoredLessons().length;
   const currentUser = auth.currentUser || getStoredStudentSession();
-  const studentName = currentUser?.displayName || currentUser?.name || 'Aluno Mestre Imobiliário';
+  const studentName = currentUser?.displayName || currentUser?.name || 'Aluno Mestre Alto Padrão';
 
   useEffect(() => {
     try {
@@ -33,7 +33,7 @@ export default function Certificate() {
             Meu certificado
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Comprovação oficial de conclusão do programa Mestre Imobiliário.
+            Comprovação oficial de conclusão do programa Mestre Alto Padrão.
           </p>
         </header>
 
@@ -46,7 +46,7 @@ export default function Certificate() {
                 Certificado de Conclusão
               </p>
               <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#0F2942] mb-8">
-                Mestre Imobiliário
+                Mestre Alto Padrão
               </h2>
 
               <p className="text-sm text-slate-600 mb-3">Certificamos que</p>
@@ -56,7 +56,7 @@ export default function Certificate() {
 
               <p className="text-sm text-slate-600 max-w-2xl leading-relaxed mb-10">
                 concluiu com êxito o programa completo de formação comercial e negociação imobiliária{' '}
-                <strong className="text-slate-900">Mestre Imobiliário</strong>, ministrado por William Balduino.
+                <strong className="text-slate-900">Mestre Alto Padrão</strong>, ministrado por William Balduino.
               </p>
 
               <div className="w-full flex justify-between items-end mt-auto px-6">
@@ -94,7 +94,7 @@ export default function Certificate() {
                 Continue sua jornada
               </h3>
               <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-                O certificado é liberado automaticamente assim que você concluir 100% das aulas do programa Mestre Imobiliário.
+                O certificado é liberado automaticamente assim que você concluir 100% das aulas do programa Mestre Alto Padrão.
               </p>
               <div className="w-full bg-slate-100 rounded-full h-2 mb-2 overflow-hidden">
                 <div

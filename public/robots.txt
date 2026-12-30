@@ -1,8 +1,6 @@
-# Robots.txt for Mestre Abelheiro - Escola de Meliponicultura
+# Robots.txt for Mestre Alto Padrão
 User-agent: *
 Allow: /
-Allow: /loja
-Allow: /landing
 Allow: /login
 Disallow: /admin
 Disallow: /admin/
@@ -12,5 +10,5 @@ Disallow: /membros
 Disallow: /membros/
 
 # Host & Sitemap
-Host: https://www.mestreabelheiro.com.br
-Sitemap: https://www.mestreabelheiro.com.br/sitemap.xml
+Host: https://www.mestrealtopadrao.com.br
+Sitemap: https://www.mestrealtopadrao.com.br/sitemap.xml

@@ -115,8 +115,8 @@ export default function OrdersAdmin() {
     } catch (err: any) {
       console.warn('Firestore quota exceeded in OrdersAdmin, using fallback orders:', err);
       setOrders([
-        { id: 'ord_1', orderType: 'course', customerName: 'Jose Henrique de Almeida Ribeiro', customerEmail: 'josehenrique9025@gmail.com', billingType: 'PIX', status: 'RECEIVED', value: 97, createdAt: '2026-10-25T02:00:31.898Z', items: [{ name: 'Curso Mestre Abelheiro Completo', price: 97, quantity: 1, subtotal: 97 }] },
-        { id: 'ord_2', orderType: 'course', customerName: 'Livia Ferreira', customerEmail: 'liviabiomarinha1@gmail.com', billingType: 'PIX', status: 'RECEIVED', value: 97, createdAt: '2026-11-08T22:43:32.968Z', items: [{ name: 'Curso Mestre Abelheiro Completo', price: 97, quantity: 1, subtotal: 97 }] },
+        { id: 'ord_1', orderType: 'course', customerName: 'Jose Henrique de Almeida Ribeiro', customerEmail: 'josehenrique9025@gmail.com', billingType: 'PIX', status: 'RECEIVED', value: 97, createdAt: '2026-10-25T02:00:31.898Z', items: [{ name: 'Curso Mestre Alto Padrão Completo', price: 97, quantity: 1, subtotal: 97 }] },
+        { id: 'ord_2', orderType: 'course', customerName: 'Livia Ferreira', customerEmail: 'liviabiomarinha1@gmail.com', billingType: 'PIX', status: 'RECEIVED', value: 97, createdAt: '2026-11-08T22:43:32.968Z', items: [{ name: 'Curso Mestre Alto Padrão Completo', price: 97, quantity: 1, subtotal: 97 }] },
         { id: 'ord_3', orderType: 'store', customerName: 'Cliente Loja 1', customerEmail: 'cliente1@gmail.com', billingType: 'PIX', status: 'RECEIVED', value: 60, createdAt: '2026-10-29T19:54:24.118Z', items: [{ name: 'Entrada anti-predador', price: 14, quantity: 4, subtotal: 56 }] }
       ]);
     } finally {
@@ -399,7 +399,7 @@ export default function OrdersAdmin() {
       {loading ? (
         <div className="p-12 text-center bg-white rounded-2xl border border-zinc-200">
           <RefreshCw className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-3" />
-          <p className="text-zinc-500 text-sm">Carregando pedidos do Mestre Abelheiro...</p>
+          <p className="text-zinc-500 text-sm">Carregando pedidos do Mestre Alto Padrão...</p>
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="p-12 text-center bg-white rounded-2xl border border-zinc-200">
@@ -416,7 +416,7 @@ export default function OrdersAdmin() {
             const isStore = order.orderType === 'store';
             const cleanPhone = order.customerPhone?.replace(/\D/g, '') || '';
             const whatsappUrl = cleanPhone 
-              ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${order.customerName || 'Cliente'}! Aqui é do Mestre Abelheiro. Recebemos seu pedido com sucesso!`)}`
+              ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${order.customerName || 'Cliente'}! Aqui é do Mestre Alto Padrão. Recebemos seu pedido com sucesso!`)}`
               : null;
 
             return (
@@ -540,7 +540,7 @@ export default function OrdersAdmin() {
                         ))
                       ) : (
                         <div className="p-3 bg-amber-50 text-amber-800 rounded-xl text-xs border border-amber-200">
-                          {isStore ? 'Itens não especificados detalhadamente' : 'Curso Mestre Abelheiro Completo (1 vaga)'}
+                          {isStore ? 'Itens não especificados detalhadamente' : 'Curso Mestre Alto Padrão Completo (1 vaga)'}
                         </div>
                       )}
                     </div>

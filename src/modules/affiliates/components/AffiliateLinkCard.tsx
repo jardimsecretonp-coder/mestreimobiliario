@@ -32,8 +32,8 @@ export function AffiliateLinkCard({ code, name }: AffiliateLinkCardProps) {
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: 'Curso Mestre Abelheiro - Criação de Abelhas Sem Ferrão',
-        text: `Aprenda a criar abelhas sem ferrão do zero com o Curso Mestre Abelheiro!`,
+        title: 'Mestre Alto Padrão — Formação para Corretores de Imóveis',
+        text: `Conheça o método completo do Mestre Alto Padrão para dominar vendas imobiliárias de alto padrão!`,
         url: link,
       }).catch(() => {});
     } else {

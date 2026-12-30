@@ -31,7 +31,7 @@ export default function Support() {
               </p>
             </div>
             <a
-              href="mailto:suporte@mestreimobiliario.com.br?subject=Duvida%20sobre%20o%20conteudo"
+              href="mailto:suporte@mestrealtopadrao.com.br?subject=Duvida%20sobre%20o%20conteudo"
               className="w-full text-center bg-white text-slate-900 border border-slate-300 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-semibold transition-colors"
             >
               Enviar dúvida por e-mail
@@ -51,7 +51,7 @@ export default function Support() {
               </p>
             </div>
             <a
-              href="mailto:suporte@mestreimobiliario.com.br?subject=Suporte%20Mestre%20Imobiliario"
+              href="mailto:suporte@mestrealtopadrao.com.br?subject=Suporte%20Mestre%20Alto%20Padrao"
               className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
