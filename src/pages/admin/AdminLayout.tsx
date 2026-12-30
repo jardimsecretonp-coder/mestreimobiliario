@@ -81,21 +81,22 @@ export default function AdminLayout() {
 
   if (!hasUser) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4 font-sans text-zinc-100">
-        <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-2xl shadow-2xl text-center max-w-md w-full">
-          <Hexagon className="w-16 h-16 text-amber-500 mx-auto mb-6" fill="currentColor" />
-          <h1 className="text-2xl font-bold mb-2 text-white">Painel do Administrador</h1>
-          <p className="text-zinc-400 mb-8 text-sm">Faça login com a conta de administrador para gerenciar o Mestre Abelheiro.</p>
-          
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-slate-900">
+        <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-xs text-center max-w-md w-full">
+          <p className="font-serif text-xl font-semibold text-slate-900 mb-2">Mestre Imobiliário</p>
+          <h1 className="text-lg font-semibold mb-2 text-slate-900">Painel Administrativo</h1>
+          <p className="text-slate-600 mb-8 text-sm">Faça login com a conta de administrador para gerenciar o conteúdo e os alunos.</p>
+
           {loginError && (
-            <div className="mb-6 p-4 bg-red-500/10 text-red-400 rounded-xl text-sm border border-red-500/20 text-left">
+            <div className="mb-6 p-4 bg-red-50 text-red-700 rounded-xl text-sm border border-red-200 text-left">
               {loginError}
             </div>
           )}
 
-          <button 
+          <button
+            type="button"
             onClick={handleLogin}
-            className="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
+            className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3 rounded-lg transition-colors cursor-pointer text-sm"
           >
             Entrar com Google
           </button>
@@ -106,35 +107,33 @@ export default function AdminLayout() {
 
   if (!isMasterAdmin) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4 font-sans text-zinc-100">
-        <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-2xl shadow-2xl text-center max-w-md w-full">
-          <div className="w-16 h-16 bg-red-500/15 border border-red-500/30 rounded-2xl flex items-center justify-center mx-auto mb-6 text-red-400">
-            <Hexagon className="w-8 h-8" fill="currentColor" />
-          </div>
-          <h1 className="text-2xl font-bold mb-2 text-white">Acesso Não Autorizado</h1>
-          <p className="text-zinc-400 mb-4 text-sm leading-relaxed">
-            Esta área é de uso exclusivo do administrador do <strong>Mestre Abelheiro</strong> (<code className="text-amber-400 font-mono">jardimsecretonp@gmail.com</code>).
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-slate-900">
+        <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-xs text-center max-w-md w-full">
+          <h1 className="text-2xl font-serif font-semibold mb-2 text-slate-900">Acesso restrito</h1>
+          <p className="text-slate-600 mb-4 text-sm leading-relaxed">
+            Esta área é de uso exclusivo do administrador do <strong>Mestre Imobiliário</strong> (<code className="text-[#0F2942] font-mono">jardimsecretonp@gmail.com</code>).
           </p>
-          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 mb-6 text-xs text-zinc-400">
-            Você está conectado como: <strong className="text-zinc-200 block font-mono mt-0.5">{effectiveEmail || user?.email || 'Aluno'}</strong>
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-6 text-xs text-slate-600">
+            Conectado como: <strong className="text-slate-900 block font-mono mt-0.5">{effectiveEmail || user?.email || 'Aluno'}</strong>
           </div>
 
           <div className="space-y-3">
             <Link
               to="/membros/inicio"
-              className="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all block text-sm"
+              className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors text-sm"
             >
-              Ir para Minha Área de Membros
+              Ir para Área de Membros
             </Link>
 
-            <button 
+            <button
+              type="button"
               onClick={async () => {
                 await logout();
                 setUser(null);
               }}
-              className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold py-2.5 px-4 rounded-xl transition-all text-xs cursor-pointer"
+              className="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-2.5 px-4 rounded-lg transition-colors text-xs cursor-pointer"
             >
-              Conectar com Outra Conta
+              Conectar com outra conta
             </button>
           </div>
         </div>
@@ -143,40 +142,36 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 flex flex-col lg:flex-row font-sans text-zinc-900">
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row font-sans text-slate-900">
       {/* Mobile Sticky Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-zinc-950 text-white h-16 px-4 flex items-center justify-between border-b border-zinc-800 shadow-md">
+      <header className="lg:hidden sticky top-0 z-30 bg-white text-slate-900 h-16 px-4 flex items-center justify-between border-b border-slate-200">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 -ml-1 text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
+            className="p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
             aria-label="Abrir menu lateral"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
-          <Link to="/admin/dashboard" className="flex items-center gap-2">
-            <Hexagon className="w-7 h-7 text-amber-500" fill="currentColor" />
-            <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-white leading-tight">MESTRE ABELHEIRO</span>
-              <span className="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">Painel Admin</span>
-            </div>
+          <Link to="/admin/dashboard" className="font-serif font-semibold text-base tracking-tight text-slate-900 whitespace-nowrap">
+            Mestre Imobiliário
           </Link>
         </div>
 
         <div className="flex items-center gap-2">
-          <Link 
+          <Link
             to="/membros/inicio"
             target="_blank"
-            className="p-2 text-zinc-400 hover:text-amber-400 hover:bg-zinc-800/80 rounded-xl transition-colors"
+            className="p-2 text-slate-500 hover:text-[#0F2942] hover:bg-slate-100 rounded-lg transition-colors"
             title="Ver como Aluno"
           >
-            <ExternalLink className="w-5 h-5" />
+            <ExternalLink className="w-4 h-4" />
           </Link>
           {user?.photoURL ? (
-            <img src={user.photoURL} alt={user?.displayName || 'Admin'} className="w-8 h-8 rounded-full border border-zinc-700" />
+            <img src={user.photoURL} alt={user?.displayName || 'Admin'} className="w-8 h-8 rounded-full border border-slate-200" />
           ) : (
-            <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-zinc-950 font-bold text-xs shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-[#0F2942] flex items-center justify-center text-white font-semibold text-xs">
               {(user?.email || storedSession?.email || 'A').charAt(0).toUpperCase()}
             </div>
           )}
@@ -186,7 +181,7 @@ export default function AdminLayout() {
       {/* Mobile Off-Canvas Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] transition-opacity lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -194,31 +189,25 @@ export default function AdminLayout() {
 
       {/* Mobile Off-Canvas Drawer */}
       <aside
-        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out ${
+        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white border-r border-slate-200 shadow-xl flex flex-col transform transition-transform duration-200 ease-in-out ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Menu administrativo mobile"
       >
-        <div className="p-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-          <div className="flex items-center gap-2.5">
-            <Hexagon className="w-7 h-7 text-amber-500" fill="currentColor" />
-            <div>
-              <div className="font-bold text-sm text-zinc-900 leading-tight">MESTRE ABELHEIRO</div>
-              <div className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider">Administração</div>
-            </div>
-          </div>
+        <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-white">
+          <span className="font-serif font-semibold text-base text-slate-900">Mestre Imobiliário</span>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="p-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
             aria-label="Fechar menu"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider pt-3 pb-1 px-4">
-          Navegação
+        <div className="text-xs font-medium text-slate-400 pt-4 pb-1 px-4">
+          Gestão
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-1 space-y-1">
@@ -229,41 +218,38 @@ export default function AdminLayout() {
                 key={item.path}
                 to={item.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${
-                  isActive 
-                    ? 'bg-amber-100 text-amber-900 font-semibold' 
-                    : 'text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100'
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors text-sm font-medium ${
+                  isActive
+                    ? 'bg-[#0F2942]/8 text-[#0F2942] font-semibold'
+                    : 'text-slate-700 hover:text-slate-950 hover:bg-slate-100'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <item.icon className={`w-5 h-5 ${isActive ? 'text-amber-600' : 'text-zinc-400'}`} />
+                  <item.icon className={`w-4 h-4 ${isActive ? 'text-[#0F2942]' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                 </div>
-                {isActive ? (
-                  <div className="w-2 h-2 rounded-full bg-amber-500" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-zinc-300" />
-                )}
+                <ChevronRight className={`w-4 h-4 ${isActive ? 'text-[#0F2942]' : 'text-slate-300'}`} />
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-zinc-200 bg-zinc-50 flex flex-col gap-1.5">
-          <Link 
+        <div className="p-3 border-t border-slate-200 bg-slate-50 flex flex-col gap-1.5">
+          <Link
             to="/membros/inicio"
             target="_blank"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between px-3 py-2 rounded-lg text-amber-800 hover:bg-amber-100/60 text-xs font-semibold transition-colors"
+            className="flex items-center justify-between px-3 py-2 rounded-lg text-[#0F2942] hover:bg-slate-200/60 text-xs font-semibold transition-colors"
           >
             <div className="flex items-center gap-2">
-              <ExternalLink className="w-4 h-4 text-amber-600" />
+              <ExternalLink className="w-4 h-4" />
               <span>Visão do Aluno</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-amber-600" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </Link>
 
-          <button 
+          <button
+            type="button"
             onClick={async () => {
               setMobileMenuOpen(false);
               await logout();
@@ -280,13 +266,13 @@ export default function AdminLayout() {
       </aside>
 
       {/* Desktop Sidebar (Permanent on lg screens) */}
-      <aside className="hidden lg:flex lg:w-64 border-r border-zinc-200 bg-white p-6 fixed inset-y-0 left-0 z-20 shadow-sm flex-col overflow-y-auto">
-        <Link to="/admin/dashboard" className="flex items-center gap-2 mb-10">
-          <Hexagon className="w-8 h-8 text-amber-500" fill="currentColor" />
-          <span className="text-xl font-bold tracking-tight text-zinc-900">ADMIN</span>
+      <aside className="hidden lg:flex lg:w-64 border-r border-slate-200 bg-white p-6 fixed inset-y-0 left-0 z-20 flex-col overflow-y-auto">
+        <Link to="/admin/dashboard" className="mb-8 block">
+          <span className="font-serif text-lg font-semibold tracking-tight text-slate-900">Mestre Imobiliário</span>
+          <span className="block text-xs text-slate-500 mt-0.5">Administração</span>
         </Link>
-        
-        <div className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4 px-2">Gestão</div>
+
+        <div className="text-xs font-medium text-slate-400 mb-3 px-2">Gestão</div>
         <nav className="flex-1 space-y-1">
           {navItems.map((item) => {
             const isActive = location.pathname.startsWith(item.path);
@@ -294,63 +280,64 @@ export default function AdminLayout() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
-                  isActive 
-                    ? 'bg-amber-100 text-amber-800 font-semibold' 
-                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${
+                  isActive
+                    ? 'bg-[#0F2942]/8 text-[#0F2942] font-semibold'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <item.icon className={`w-5 h-5 ${isActive ? 'text-amber-600' : 'text-zinc-400'}`} />
+                <item.icon className={`w-4 h-4 ${isActive ? 'text-[#0F2942]' : 'text-slate-400'}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-2 pt-6">
-          <Link 
+        <div className="mt-auto flex flex-col gap-1.5 pt-6 border-t border-slate-200">
+          <Link
             to="/membros/inicio"
             target="_blank"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-amber-700 hover:bg-amber-50 text-sm font-medium transition-colors"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-[#0F2942] hover:bg-slate-100 text-sm font-medium transition-colors"
           >
-            <ExternalLink className="w-5 h-5" />
+            <ExternalLink className="w-4 h-4" />
             Visão do Aluno
           </Link>
 
-          <button 
+          <button
+            type="button"
             onClick={async () => {
               await logout();
               clearStoredStudentSession();
               setUser(null);
               navigate('/login');
             }}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 text-sm font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 text-sm font-medium transition-colors cursor-pointer"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-4 h-4" />
             Sair do Painel
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 lg:ml-64 min-h-screen bg-zinc-50/50 flex flex-col min-w-0 w-full overflow-x-hidden">
+      <main className="flex-1 lg:ml-64 min-h-screen bg-slate-50/60 flex flex-col min-w-0 w-full overflow-x-hidden">
         {/* Desktop Header */}
-        <header className="hidden lg:flex bg-white border-b border-zinc-200 h-16 px-8 items-center justify-between sticky top-0 z-10 shadow-xs">
-           <h2 className="font-semibold text-zinc-700 text-sm">Área Administrativa</h2>
-           <div className="flex items-center gap-3">
-             {user?.photoURL ? (
-               <img src={user.photoURL} alt={user?.displayName || 'Admin'} className="w-8 h-8 rounded-full border border-zinc-200" />
-             ) : (
-               <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white font-bold text-sm">
-                 {(user?.email || storedSession?.email || 'A').charAt(0).toUpperCase()}
-               </div>
-             )}
-             <span className="text-sm font-medium text-zinc-800">{user?.displayName || storedSession?.name || effectiveEmail}</span>
-           </div>
+        <header className="hidden lg:flex bg-white border-b border-slate-200 h-16 px-8 items-center justify-between sticky top-0 z-10">
+          <h2 className="font-medium text-slate-600 text-sm">Painel Administrativo</h2>
+          <div className="flex items-center gap-3">
+            {user?.photoURL ? (
+              <img src={user.photoURL} alt={user?.displayName || 'Admin'} className="w-8 h-8 rounded-full border border-slate-200" />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-[#0F2942] flex items-center justify-center text-white font-semibold text-xs">
+                {(user?.email || storedSession?.email || 'A').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <span className="text-sm font-medium text-slate-800">{user?.displayName || storedSession?.name || effectiveEmail}</span>
+          </div>
         </header>
 
         {/* Content Wrapper */}
-        <div className="p-3 sm:p-5 lg:p-8 flex-1 w-full max-w-full overflow-x-hidden">
+        <div className="p-4 sm:p-6 lg:p-8 flex-1 w-full max-w-full overflow-x-hidden">
           <Outlet />
         </div>
       </main>

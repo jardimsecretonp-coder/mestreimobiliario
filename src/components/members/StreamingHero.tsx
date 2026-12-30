@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Clock, Award, BookOpen, Sparkles } from 'lucide-react';
+import { Play, Clock, Award, BookOpen } from 'lucide-react';
 import { getLessonThumbnail, Lesson } from '../../services/courseStore';
+import defaultHeroImg from '../../assets/images/hero_architecture_estate_1798597066642.jpg';
 
 interface StreamingHeroProps {
   userName?: string;
@@ -16,97 +17,117 @@ interface StreamingHeroProps {
   onExploreCatalog?: () => void;
 }
 
+const resolveSafeThumb = (rawUrl?: string) => {
+  if (!rawUrl || rawUrl.includes('images.unsplash.com') || rawUrl.includes('mestre-abelheiro')) {
+    return defaultHeroImg;
+  }
+  return rawUrl;
+};
+
 export const StreamingHero: React.FC<StreamingHeroProps> = ({
   userName = 'Corretor(a)',
   courseTitle,
   courseDescription,
   targetLesson,
-  totalCompleted = 0,
-  totalLessons = 0
+  totalCompleted,
+  completedLessonsCount,
+  totalLessons = 0,
+  onExploreCatalog,
 }) => {
-  const thumb = targetLesson ? getLessonThumbnail(targetLesson) : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80';
+  const completed = completedLessonsCount ?? totalCompleted ?? 0;
+  const thumb = resolveSafeThumb(targetLesson ? getLessonThumbnail(targetLesson) : undefined);
 
   return (
-    <div className="relative bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-10 mb-8">
-      <div className="absolute right-0 top-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-      
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-7 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Área de Membros • Mestre Imobiliário</span>
-          </div>
+    <section className="bg-white border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+              Área de Membros · {courseTitle || 'Mestre Imobiliário'}
+            </p>
 
-          <h1 className="text-2xl sm:text-4xl font-serif font-bold text-white tracking-tight">
-            Olá, {userName}! Pronto para elevar seu patamar nas vendas?
-          </h1>
+            <h1 className="text-2xl sm:text-4xl font-serif font-semibold text-slate-900 tracking-tight leading-tight">
+              Olá, {userName}. Continue sua formação comercial.
+            </h1>
 
-          <p className="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-xl">
-            {courseDescription || 'Continue sua jornada de alta performance. Assista à próxima aula recomendada e domine o mercado imobiliário de alto padrão.'}
-          </p>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl">
+              {courseDescription ||
+                'Retome de onde parou, revise roteiros de atendimento e aplique o método em suas negociações imobiliárias.'}
+            </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-4">
-            {targetLesson ? (
-              <Link
-                to={`/members/lesson/${targetLesson.id}`}
-                className="bg-cyan-500 hover:bg-cyan-400 active:scale-98 text-zinc-950 font-bold px-6 py-3.5 rounded-xl text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/30 transition-all cursor-pointer"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Continuar: {targetLesson.title}</span>
-              </Link>
-            ) : (
-              <Link
-                to="/members"
-                className="bg-cyan-500 hover:bg-cyan-400 active:scale-98 text-zinc-950 font-bold px-6 py-3.5 rounded-xl text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/30 transition-all cursor-pointer"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>Explorar Módulos</span>
-              </Link>
-            )}
-
-            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-zinc-800/60 border border-zinc-700/60 text-xs text-zinc-300">
-              <Award className="w-4 h-4 text-cyan-400" />
-              <span>Progresso: <strong className="text-white">{totalCompleted} de {totalLessons}</strong> aulas</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <div className="relative rounded-2xl overflow-hidden border border-zinc-700/80 shadow-2xl group bg-zinc-950 aspect-video">
-            <img 
-              src={thumb} 
-              alt="Destaque" 
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            
-            <div className="absolute inset-0 flex items-center justify-center">
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               {targetLesson ? (
                 <Link
                   to={`/members/lesson/${targetLesson.id}`}
-                  className="w-14 h-14 rounded-full bg-cyan-500 text-zinc-950 flex items-center justify-center shadow-xl shadow-cyan-500/50 transform group-hover:scale-110 transition-transform"
+                  className="bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold px-5 py-3 rounded-lg text-sm inline-flex items-center gap-2 transition-colors"
                 >
-                  <Play className="w-6 h-6 fill-current ml-0.5" />
+                  <Play className="w-4 h-4 fill-current" />
+                  <span className="truncate max-w-[260px] sm:max-w-xs">
+                    Continuar: {targetLesson.title}
+                  </span>
                 </Link>
               ) : (
-                <div className="w-14 h-14 rounded-full bg-cyan-500 text-zinc-950 flex items-center justify-center shadow-xl shadow-cyan-500/50">
-                  <Play className="w-6 h-6 fill-current ml-0.5" />
-                </div>
+                <button
+                  type="button"
+                  onClick={onExploreCatalog}
+                  className="bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold px-5 py-3 rounded-lg text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>Explorar módulos</span>
+                </button>
               )}
-            </div>
 
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-zinc-200">
-              <span className="font-semibold truncate pr-2">{targetLesson ? targetLesson.title : courseTitle}</span>
-              {targetLesson?.durationMinutes && (
-                <span className="flex items-center gap-1 font-mono shrink-0 bg-black/60 px-2 py-0.5 rounded-md">
-                  <Clock className="w-3 h-3 text-cyan-400" />
-                  {targetLesson.durationMinutes} min
+              <div className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                <Award className="w-4 h-4 text-[#0F2942]" />
+                <span className="tabular-nums">
+                  Progresso:{' '}
+                  <strong className="text-slate-900 font-semibold">
+                    {completed} de {totalLessons}
+                  </strong>{' '}
+                  aulas
                 </span>
-              )}
+              </div>
             </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <Link
+              to={targetLesson ? `/members/lesson/${targetLesson.id}` : '/members'}
+              className="block relative rounded-xl overflow-hidden border border-slate-200 group bg-slate-100 aspect-video"
+            >
+              <img
+                src={thumb}
+                alt={targetLesson ? targetLesson.title : courseTitle}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (target.src !== defaultHeroImg) target.src = defaultHeroImg;
+                }}
+                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/15 to-transparent" />
+
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="w-14 h-14 rounded-full bg-white text-[#0F2942] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                  <Play className="w-5 h-5 fill-current ml-0.5" />
+                </span>
+              </div>
+
+              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-xs text-white gap-2">
+                <span className="font-medium truncate">
+                  {targetLesson ? targetLesson.title : courseTitle}
+                </span>
+                {targetLesson?.durationMinutes && (
+                  <span className="flex items-center gap-1 font-mono text-[11px] tabular-nums shrink-0 bg-slate-900/75 px-2 py-0.5 rounded">
+                    <Clock className="w-3 h-3" />
+                    {targetLesson.durationMinutes} min
+                  </span>
+                )}
+              </div>
+            </Link>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

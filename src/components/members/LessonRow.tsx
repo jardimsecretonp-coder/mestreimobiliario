@@ -55,27 +55,27 @@ export const LessonRow: React.FC<LessonRowProps> = ({
   };
 
   return (
-    <section id={id} className="relative py-4 sm:py-6 group/row">
+    <section id={id} className="relative py-5 sm:py-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 mb-3 px-4 sm:px-6 md:px-8">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4 px-4 sm:px-6 lg:px-8">
         <div>
-          <div className="flex items-center gap-2">
-            {badge && (
-              <span className="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded">
-                {badge}
-              </span>
-            )}
-            <h2 className="text-lg sm:text-xl font-bold text-zinc-100 tracking-tight flex items-center gap-2">
+          {badge && (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">
+              {badge}
+            </p>
+          )}
+          <div className="flex items-baseline gap-2.5 flex-wrap">
+            <h2 className="text-lg sm:text-xl font-serif font-semibold text-slate-900 tracking-tight">
               {title}
             </h2>
             {countText && (
-              <span className="text-xs font-normal text-zinc-500">
-                ({countText})
+              <span className="text-xs font-mono tabular-nums text-slate-500">
+                {countText}
               </span>
             )}
           </div>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-zinc-400 mt-0.5 line-clamp-1">
+            <p className="text-xs sm:text-sm text-slate-600 mt-1 line-clamp-1">
               {subtitle}
             </p>
           )}
@@ -84,35 +84,32 @@ export const LessonRow: React.FC<LessonRowProps> = ({
       </div>
 
       {/* Slider Area */}
-      <div className="relative">
-        {/* Left Arrow Button (Desktop only) */}
+      <div className="relative max-w-7xl mx-auto">
         {canScrollLeft && (
           <button
             type="button"
             onClick={() => scroll('left')}
             aria-label="Rolar para a esquerda"
-            className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full items-center justify-center bg-zinc-950/85 hover:bg-amber-500 text-zinc-200 hover:text-zinc-950 border border-zinc-700/80 hover:border-amber-400 shadow-xl backdrop-blur-md transition-all duration-200 transform hover:scale-110 active:scale-95 cursor-pointer"
+            className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center bg-white hover:bg-[#0F2942] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0F2942] shadow-md transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-6 h-6 -translate-x-0.5" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
         )}
 
-        {/* Right Arrow Button (Desktop only) */}
         {canScrollRight && (
           <button
             type="button"
             onClick={() => scroll('right')}
             aria-label="Rolar para a direita"
-            className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full items-center justify-center bg-zinc-950/85 hover:bg-amber-500 text-zinc-200 hover:text-zinc-950 border border-zinc-700/80 hover:border-amber-400 shadow-xl backdrop-blur-md transition-all duration-200 transform hover:scale-110 active:scale-95 cursor-pointer"
+            className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center bg-white hover:bg-[#0F2942] text-slate-700 hover:text-white border border-slate-200 hover:border-[#0F2942] shadow-md transition-colors cursor-pointer"
           >
-            <ChevronRight className="w-6 h-6 translate-x-0.5" />
+            <ChevronRight className="w-5 h-5" />
           </button>
         )}
 
-        {/* Horizontal Scroll Track */}
         <div
           ref={scrollContainerRef}
-          className="flex items-start gap-3 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-6 md:px-8 py-2 -my-2"
+          className="flex items-stretch gap-4 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-6 lg:px-8 py-1 [&>*]:w-[280px] sm:[&>*]:w-[310px] [&>*]:shrink-0"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {children}

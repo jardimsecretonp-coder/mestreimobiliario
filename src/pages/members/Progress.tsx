@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, CheckCircle2, BookOpen, Clock, ArrowRight, Sparkles } from 'lucide-react';
+import { Award, CheckCircle2, BookOpen, ArrowRight } from 'lucide-react';
 import { Lesson, getStoredLessons, subscribeCourseStore } from '../../services/courseStore';
 
 export const MemberProgress: React.FC = () => {
@@ -17,9 +17,7 @@ export const MemberProgress: React.FC = () => {
   useEffect(() => {
     try {
       const saved = localStorage.getItem('completedLessons');
-      if (saved) {
-        setCompletedLessonIds(JSON.parse(saved));
-      }
+      if (saved) setCompletedLessonIds(JSON.parse(saved));
     } catch (e) {
       console.warn(e);
     }
@@ -31,103 +29,106 @@ export const MemberProgress: React.FC = () => {
   const isComplete = percentage === 100 && total > 0;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 py-10 px-4 sm:px-6 md:px-8 pb-24">
+    <div className="min-h-screen bg-slate-50/50 text-slate-900 py-10 px-4 sm:px-6 lg:px-8 pb-20">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header */}
         <div>
-          <span className="text-xs font-semibold text-amber-400 uppercase tracking-widest">
+          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.16em]">
             Acompanhamento
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-            Meu Progresso no Curso
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-slate-900 mt-1">
+            Meu progresso no programa
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Monitore seu avanço nas aulas e visualize o status para emissão do seu certificado.
+          <p className="text-sm text-slate-600 mt-1">
+            Acompanhe sua evolução nas aulas e o andamento para emissão do certificado.
           </p>
         </div>
 
-        {/* Progress Card */}
-        <div className="p-6 sm:p-8 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
+        {/* Summary Card */}
+        <div className="p-6 sm:p-8 rounded-xl bg-white border border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-amber-400 text-sm font-semibold mb-1">
-                <Award className="w-5 h-5" />
-                <span>Mestre Abelheiro — Meliponicultura</span>
+              <div className="flex items-center gap-2 text-[#0F2942] text-xs font-semibold uppercase tracking-wider mb-1.5">
+                <Award className="w-4 h-4" />
+                <span>Mestre Imobiliário</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                {percentage}% <span className="text-lg font-normal text-zinc-400">concluído</span>
+              <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-slate-900 tabular-nums">
+                {percentage}%{' '}
+                <span className="text-base font-sans font-normal text-slate-500">concluído</span>
               </h2>
-              <p className="text-sm text-zinc-400 mt-1">
-                Você concluiu <strong className="text-amber-400">{completed}</strong> de {total} aulas disponíveis.
+              <p className="text-sm text-slate-600 mt-1 tabular-nums">
+                Você concluiu <strong className="text-slate-900">{completed}</strong> de {total} aulas disponíveis.
               </p>
             </div>
 
-            <div className="text-right">
+            <div>
               {isComplete ? (
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-sm font-semibold">
-                  <Sparkles className="w-4 h-4" />
-                  <span>Curso Finalizado!</span>
-                </div>
+                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-sm font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>Programa concluído</span>
+                </span>
               ) : (
                 <Link
                   to="/members"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm shadow-md transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold text-sm transition-colors"
                 >
-                  <span>Continuar assistindo</span>
+                  <span>Continuar aulas</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
             </div>
           </div>
 
-          {/* Progress bar */}
-          <div className="mt-6 w-full h-3 rounded-full bg-zinc-800 overflow-hidden">
+          <div className="mt-6 w-full h-2 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className={`h-full ${isComplete ? 'bg-emerald-500' : 'bg-gradient-to-r from-amber-500 to-amber-400'} rounded-full transition-all duration-500`}
+              className={`h-full ${isComplete ? 'bg-emerald-600' : 'bg-[#0F2942]'} rounded-full transition-all duration-500`}
               style={{ width: `${percentage}%` }}
             />
           </div>
         </div>
 
-        {/* Detailed Lesson Checklist */}
-        <div className="bg-zinc-900/60 rounded-2xl border border-zinc-800 p-6">
-          <h3 className="text-lg font-bold text-white mb-4">
-            Aulas Concluídas e Pendentes
+        {/* Checklist */}
+        <div className="bg-white rounded-xl border border-slate-200 p-6">
+          <h3 className="text-base font-serif font-semibold text-slate-900 mb-4 pb-3 border-b border-slate-100">
+            Histórico de aulas
           </h3>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-slate-100">
             {lessons.map((lesson) => {
               const done = completedLessonIds.includes(lesson.id);
               return (
                 <div
                   key={lesson.id}
-                  className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
-                    done
-                      ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200'
-                      : 'bg-zinc-900 border-zinc-800/80 text-zinc-300'
-                  }`}
+                  className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0 gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-none ${done ? 'bg-emerald-500 text-zinc-950' : 'bg-zinc-800 text-zinc-400'}`}>
-                      {done ? <CheckCircle2 className="w-5 h-5" /> : <BookOpen className="w-4 h-4" />}
+                    <div
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center flex-none border ${
+                        done
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-slate-50 border-slate-200 text-slate-400'
+                      }`}
+                    >
+                      {done ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : (
+                        <BookOpen className="w-4 h-4" />
+                      )}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold truncate text-zinc-100">
+                      <h4 className="text-sm font-medium truncate text-slate-900">
                         {lesson.title}
                       </h4>
-                      <span className="text-[11px] text-zinc-400">
-                        {lesson.moduleTitle || 'Módulo do Curso'} • {lesson.durationMinutes || 15} min
+                      <span className="text-xs text-slate-500 tabular-nums">
+                        {lesson.moduleTitle || 'Módulo do Curso'} · {lesson.durationMinutes || 15} min
                       </span>
                     </div>
                   </div>
 
                   <Link
                     to={`/members/lesson/${lesson.id}`}
-                    className="text-xs font-semibold text-amber-400 hover:text-amber-300 ml-4 flex-none"
+                    className="text-xs font-semibold text-[#0F2942] hover:text-[#173B5E] flex-none"
                   >
-                    {done ? 'Rever aula' : 'Assistir'}
+                    {done ? 'Rever' : 'Assistir'}
                   </Link>
                 </div>
               );

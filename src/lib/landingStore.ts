@@ -49,37 +49,44 @@ export interface LandingTexts {
   instructorStat2Label?: string;
 }
 
+const IMG_HERO = "/src/assets/images/hero_architecture_estate_1798597066642.jpg";
+const IMG_ADVISORY = "/src/assets/images/editorial_negotiation_table_1798597065851.jpg";
+const IMG_MOD_RESIDENCE = "/src/assets/images/module_luxury_residence_1798597065805.jpg";
+const IMG_MOD_TOWER = "/src/assets/images/module_urban_skyline_1798597066367.jpg";
+const IMG_MOD_VILLA = "/src/assets/images/module_private_villa_1798597066883.jpg";
+const IMG_MOD_BLUEPRINT = "/src/assets/images/module_blueprint_study_1798597067177.jpg";
+
 export const defaultTexts: LandingTexts = {
-  heroLeadTitle: "O Método Definitivo para Corretores de Alta Performance",
-  heroLeadSubtitle: "Domine a prospecção ativa, técnicas avançadas de negociação, fechamento de alto padrão e venda de imóveis com consistência.",
-  heroTitle: "Aprenda como você assiste às suas séries favoritas.",
-  heroSubtitle: "Você entra, escolhe uma aula e continua exatamente de onde parou.",
+  heroLeadTitle: "Pare de depender da sorte. Domine o método completo da corretagem de alto padrão.",
+  heroLeadSubtitle: "Da captação com exclusividade à assinatura em cartório: um treinamento prático para corretores que querem previsibilidade comercial, autoridade nas visitas e fechamentos consistentes.",
+  heroTitle: "Um método validado em campo — estruturado para a rotina real do corretor.",
+  heroSubtitle: "Aulas diretas em alta definição, roteiros aplicáveis imediatamente e organização por etapa da venda para você evoluir sem perder tempo com teoria vazia.",
   priceDe: "De R$ 997,00",
   pricePor: "R$ 29,70",
   priceAvista: "ou R$ 297,00 à vista",
-  ctaText: "QUERO SER UM MESTRE IMOBILIÁRIO",
+  ctaText: "Garantir minha matrícula",
   videoBackgroundUrl: "",
   vslVideoUrl: "",
-  vslCoverUrl: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+  vslCoverUrl: IMG_HERO,
   moduleCovers: {
-    "m1": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
-    "mod-1": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
-    "m2": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
-    "mod-2": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
-    "m3": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
-    "mod-3": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
-    "m4": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
-    "mod-4": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
-    "m5": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
-    "mod-5": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
-    "m6": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80",
-    "mod-6": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80",
-    "m7": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
-    "mod-7": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
-    "m8": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
-    "mod-8": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
-    "m9": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
-    "mod-9": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80"
+    "m1": IMG_MOD_BLUEPRINT,
+    "mod-1": IMG_MOD_BLUEPRINT,
+    "m2": IMG_MOD_TOWER,
+    "mod-2": IMG_MOD_TOWER,
+    "m3": IMG_ADVISORY,
+    "mod-3": IMG_ADVISORY,
+    "m4": IMG_MOD_RESIDENCE,
+    "mod-4": IMG_MOD_RESIDENCE,
+    "m5": IMG_MOD_VILLA,
+    "mod-5": IMG_MOD_VILLA,
+    "m6": IMG_MOD_BLUEPRINT,
+    "mod-6": IMG_MOD_BLUEPRINT,
+    "m7": IMG_MOD_TOWER,
+    "mod-7": IMG_MOD_TOWER,
+    "m8": IMG_MOD_RESIDENCE,
+    "mod-8": IMG_MOD_RESIDENCE,
+    "m9": IMG_MOD_VILLA,
+    "mod-9": IMG_MOD_VILLA
   },
   feature1CoverUrl: "",
   feature2CoverUrl: "",
@@ -87,14 +94,14 @@ export const defaultTexts: LandingTexts = {
   scrollVideoUrl: "",
   storeEnabled: true,
   instructorName: "William Balduino",
-  instructorTitle: "Mentor Oficial",
-  instructorBio: "Especialista em vendas imobiliárias de alto padrão e formação de corretores de alta performance. Com anos de experiência prática no mercado imobiliário, William Balduino desenvolveu o método definitivo para transformar corretores iniciantes e experientes em verdadeiras máquinas de fechamento.",
-  instructorBio2: "Sua missão com o Mestre Imobiliário é revelar os segredos da prospecção ativa, contorno de objeções intransigentes e construção de uma carteira de clientes altamente lucrativa.",
+  instructorTitle: "Mentor e Especialista Imobiliário",
+  instructorBio: "Especialista em vendas imobiliárias de médio e alto padrão e formação de corretores. Com mais de uma década de atuação direta em campo, William Balduino consolidou uma metodologia clara para estruturar a prospecção, elevar a qualidade do atendimento e dar previsibilidade ao fechamento de contratos.",
+  instructorBio2: "No Mestre Imobiliário, compartilha os processos reais utilizados no dia a dia de negociações complexas: desde a captação com exclusividade até a segurança documental e fidelização da carteira de clientes.",
   instructorPhotoUrl: "/assets/aistudio/SaveClip.App_773209358_17897075637571993_6776315997914122731_n_118ca060.jpg",
-  instructorStat1Number: "+10 Anos",
-  instructorStat1Label: "De experiência no mercado imobiliário",
-  instructorStat2Number: "Milhares",
-  instructorStat2Label: "De corretores capacitados em todo o Brasil"
+  instructorStat1Number: "+10 anos",
+  instructorStat1Label: "de atuação prática no mercado imobiliário",
+  instructorStat2Number: "9 módulos",
+  instructorStat2Label: "do atendimento inicial à assinatura em cartório"
 };
 
 export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): LandingTexts => {
@@ -105,15 +112,26 @@ export const sanitizeLandingTexts = (texts?: Partial<LandingTexts> | null): Land
     photo = (defaultTexts.instructorPhotoUrl || '') as string;
   }
 
+  let vslCover = texts.vslCoverUrl || defaultTexts.vslCoverUrl;
+  if (vslCover && vslCover.includes('unsplash.com')) {
+    vslCover = defaultTexts.vslCoverUrl;
+  }
+
+  const sanitizedModuleCovers: Record<string, string> = { ...(defaultTexts.moduleCovers || {}) };
+  if (texts.moduleCovers) {
+    for (const [k, v] of Object.entries(texts.moduleCovers)) {
+      if (v && !v.includes('unsplash.com')) {
+        sanitizedModuleCovers[k] = v;
+      }
+    }
+  }
+
   return {
     ...defaultTexts,
     ...texts,
-    vslCoverUrl: texts.vslCoverUrl || defaultTexts.vslCoverUrl,
+    vslCoverUrl: vslCover,
     instructorPhotoUrl: photo,
-    moduleCovers: {
-      ...defaultTexts.moduleCovers,
-      ...(texts.moduleCovers || {})
-    },
+    moduleCovers: sanitizedModuleCovers,
     storeEnabled: texts.storeEnabled !== false
   };
 };
@@ -123,10 +141,8 @@ if (typeof window !== 'undefined' && window.localStorage) {
     const cached = localStorage.getItem('landingTexts');
     if (cached) {
       const parsed = JSON.parse(cached);
-      if (parsed.instructorPhotoUrl && (parsed.instructorPhotoUrl.includes('image_518bd629') || parsed.instructorPhotoUrl.includes('image_a458c131') || parsed.instructorPhotoUrl.includes('unsplash.com'))) {
-        parsed.instructorPhotoUrl = defaultTexts.instructorPhotoUrl;
-        localStorage.setItem('landingTexts', JSON.stringify(parsed));
-      }
+      const cleaned = sanitizeLandingTexts(parsed);
+      localStorage.setItem('landingTexts', JSON.stringify(cleaned));
     }
   } catch {}
 }

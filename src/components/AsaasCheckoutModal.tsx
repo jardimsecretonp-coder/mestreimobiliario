@@ -306,23 +306,25 @@ export function AsaasCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onClick={onClose} />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
+      <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] transition-opacity" onClick={onClose} />
 
-      <div className="relative w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh]">
-        <div className="flex items-center justify-between px-6 py-4 bg-zinc-900/80 border-b border-zinc-800 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+      <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-10 flex flex-col max-h-[92vh]">
+        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0F2942]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-white font-bold text-sm sm:text-base">Checkout Seguro Asaas</h3>
-              <p className="text-zinc-400 text-xs">Ambiente Criptografado de Pagamento</p>
+              <h3 className="text-slate-900 font-semibold text-sm sm:text-base">Matrícula segura</h3>
+              <p className="text-slate-500 text-xs">Pagamento criptografado via Asaas</p>
             </div>
           </div>
-          <button 
+          <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 flex items-center justify-center transition-all cursor-pointer"
+            aria-label="Fechar janela de matrícula"
+            className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -331,214 +333,227 @@ export function AsaasCheckoutModal({
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
           {isPaymentConfirmed ? (
             <div className="py-8 text-center space-y-4">
-              <div className="w-16 h-16 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-full flex items-center justify-center mx-auto animate-bounce">
-                <CheckCircle2 className="w-10 h-10" />
+              <div className="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h4 className="text-white font-bold text-xl">Pagamento Aprovado com Sucesso!</h4>
-              <p className="text-zinc-400 text-sm max-w-xs mx-auto">
-                Seu acesso ao <strong className="text-white">Mestre Imobiliário</strong> foi liberado imediatamente. Entrando na área de membros...
+              <h4 className="text-slate-900 font-serif font-semibold text-xl">Pagamento confirmado</h4>
+              <p className="text-slate-600 text-sm max-w-xs mx-auto leading-relaxed">
+                Seu acesso ao <strong className="text-slate-900">Mestre Imobiliário</strong> foi liberado. Redirecionando para a área do aluno...
               </p>
               <div className="pt-2">
-                <Loader2 className="w-6 h-6 animate-spin text-cyan-400 mx-auto" />
+                <Loader2 className="w-5 h-5 animate-spin text-[#0F2942] mx-auto" />
               </div>
             </div>
           ) : pixData ? (
             <div className="space-y-4 text-center">
-              <div className="p-3 bg-cyan-950/40 border border-cyan-500/30 rounded-xl flex items-center justify-between text-left">
+              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-left">
                 <div>
-                  <p className="text-xs text-cyan-300 font-medium">PIX Gerado com Sucesso</p>
-                  <p className="text-white font-bold text-sm">Escaneie o QR Code ou copie a chave</p>
+                  <p className="text-xs text-[#0F2942] font-semibold">Código PIX gerado</p>
+                  <p className="text-slate-900 font-medium text-sm">Escaneie o QR Code ou copie a chave</p>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-cyan-400 bg-cyan-900/50 px-2.5 py-1 rounded-lg">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Expira em 30 min</span>
+                <div className="flex items-center gap-1.5 text-xs text-slate-600 font-mono tabular-nums">
+                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                  <span>30 min</span>
                 </div>
               </div>
 
-              <div className="bg-white p-4 rounded-2xl w-48 h-48 mx-auto shadow-inner flex items-center justify-center">
-                <img 
-                  src={`data:image/png;base64,${pixData.encodedImage}`} 
-                  alt="QR Code PIX" 
+              <div className="bg-white p-4 rounded-xl border border-slate-200 w-48 h-48 mx-auto flex items-center justify-center">
+                <img
+                  src={`data:image/png;base64,${pixData.encodedImage}`}
+                  alt="QR Code PIX"
                   className="w-full h-full object-contain"
                 />
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs text-zinc-400">Ou copie o código PIX Copia e Cola:</p>
+                <p className="text-xs text-slate-600">Ou copie o código PIX Copia e Cola:</p>
                 <div className="flex items-center gap-2">
-                  <input 
-                    type="text" 
-                    readOnly 
-                    value={pixData.payload} 
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-zinc-300 font-mono select-all focus:outline-none"
+                  <input
+                    type="text"
+                    readOnly
+                    value={pixData.payload}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-xs text-slate-700 font-mono select-all focus:outline-none"
                   />
-                  <button 
+                  <button
+                    type="button"
                     onClick={handleCopyPix}
-                    className="bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-medium px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-md shadow-cyan-600/30"
+                    className="bg-[#0F2942] hover:bg-[#173B5E] text-white font-medium px-4 py-2.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                   >
                     {isCopied ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
-                    <span>{isCopied ? 'Copiado!' : 'Copiar'}</span>
+                    <span>{isCopied ? 'Copiado' : 'Copiar'}</span>
                   </button>
                 </div>
               </div>
 
-              <div className="p-3 bg-zinc-900/80 border border-zinc-800 rounded-xl flex items-center justify-center gap-2 text-xs text-zinc-400">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-center gap-2 text-xs text-slate-600">
+                <Loader2 className="w-4 h-4 animate-spin text-[#0F2942]" />
                 <span>Aguardando confirmação automática do pagamento...</span>
               </div>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-4 bg-zinc-900/80 border border-zinc-800 rounded-xl flex items-center justify-between">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-4">
                 <div>
-                  <h4 className="text-white font-bold text-sm sm:text-base">{customTitle || 'Mestre Imobiliário — Curso Completo'}</h4>
-                  <p className="text-xs text-zinc-400">Acesso Vitalício + Atualizações + Certificado</p>
+                  <h4 className="text-slate-900 font-semibold text-sm sm:text-base">
+                    {customTitle || 'Mestre Imobiliário — Curso Completo'}
+                  </h4>
+                  <p className="text-xs text-slate-600 mt-0.5">Acesso completo · 9 módulos · Certificado</p>
                 </div>
-                <div className="text-right">
-                  <span className="text-cyan-400 font-extrabold text-lg sm:text-xl font-mono">{finalPriceDisplay}</span>
-                  <p className="text-[11px] text-zinc-400">{installmentsDisplay}</p>
+                <div className="text-right shrink-0">
+                  <span className="text-slate-900 font-semibold text-lg font-mono tabular-nums">{finalPriceDisplay}</span>
+                  <p className="text-[11px] text-slate-500 tabular-nums">{installmentsDisplay}</p>
                 </div>
               </div>
 
               {errorMsg && (
-                <div className="p-3 bg-red-950/50 border border-red-500/40 rounded-xl flex items-center gap-2 text-xs text-red-300">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2 text-xs text-red-700">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2 p-1 bg-zinc-900 rounded-xl border border-zinc-800">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setPaymentTab('pix')}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    paymentTab === 'pix' 
-                      ? 'bg-cyan-600 text-white shadow-md' 
-                      : 'text-zinc-400 hover:text-white'
+                  className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    paymentTab === 'pix'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <QrCode className="w-4 h-4" />
-                  <span>PIX Instantâneo</span>
+                  <span>PIX à vista</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentTab('card')}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    paymentTab === 'card' 
-                      ? 'bg-cyan-600 text-white shadow-md' 
-                      : 'text-zinc-400 hover:text-white'
+                  className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    paymentTab === 'card'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <CreditCard className="w-4 h-4" />
-                  <span>Cartão de Crédito</span>
+                  <span>Cartão de crédito</span>
                 </button>
               </div>
 
-              <form onSubmit={paymentTab === 'pix' ? handleGeneratePix : (e) => { e.preventDefault(); handleProceedToAsaasLink(); }} className="space-y-3">
+              <form
+                onSubmit={
+                  paymentTab === 'pix'
+                    ? handleGeneratePix
+                    : (e) => {
+                        e.preventDefault();
+                        handleProceedToAsaasLink();
+                      }
+                }
+                className="space-y-3.5"
+              >
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                    Nome Completo <span className="text-cyan-400">*</span>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Nome completo
                   </label>
-                  <input 
-                    type="text" 
-                    required 
+                  <input
+                    type="text"
+                    required
                     placeholder="Seu nome completo"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                      E-mail (para receber o acesso) <span className="text-cyan-400">*</span>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      E-mail para acesso
                     </label>
-                    <input 
-                      type="email" 
-                      required 
+                    <input
+                      type="email"
+                      required
                       placeholder="seu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                      WhatsApp / Telefone <span className="text-cyan-400">*</span>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      WhatsApp / Telefone
                     </label>
-                    <input 
-                      type="text" 
-                      required 
+                    <input
+                      type="text"
+                      required
                       placeholder="(11) 99999-9999"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                    CPF (Necessário para emissão da fatura) <span className="text-cyan-400">*</span>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    CPF (para emissão da fatura)
                   </label>
-                  <input 
-                    type="text" 
-                    required 
+                  <input
+                    type="text"
+                    required
                     placeholder="000.000.000-00"
                     maxLength={14}
                     value={cpf}
                     onChange={(e) => setCpf(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0F2942] focus:ring-1 focus:ring-[#0F2942]"
                   />
                 </div>
 
                 {paymentTab === 'pix' ? (
-                  <div className="pt-3">
-                    <button 
+                  <div className="pt-2">
+                    <button
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-cyan-600 hover:bg-cyan-500 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-600/30 disabled:opacity-50 text-sm sm:text-base cursor-pointer"
+                      className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          <span>Gerando PIX Oficial Asaas...</span>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Gerando código PIX...</span>
                         </>
                       ) : (
                         <>
-                          <QrCode className="w-5 h-5" />
+                          <QrCode className="w-4 h-4" />
                           <span>Gerar PIX de {finalPriceDisplay}</span>
                         </>
                       )}
                     </button>
-                    <p className="text-[11px] text-center text-zinc-500 mt-2">
-                      ⚡ Aprovação instantânea em segundos pelo Banco Central.
+                    <p className="text-xs text-center text-slate-500 mt-2.5">
+                      Liberação automática logo após a compensação do PIX.
                     </p>
                   </div>
                 ) : (
-                  <div className="pt-3 space-y-2">
-                    <button 
+                  <div className="pt-2 space-y-2.5">
+                    <button
                       type="button"
                       onClick={handleProceedToAsaasLink}
                       disabled={loading}
-                      className="w-full bg-cyan-600 hover:bg-cyan-500 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-600/30 disabled:opacity-50 text-sm sm:text-base cursor-pointer"
+                      className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          <span>Abrindo Checkout Asaas...</span>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Abrindo checkout...</span>
                         </>
                       ) : (
                         <>
-                          <CreditCard className="w-5 h-5" />
-                          <span>Pagar no Cartão de Crédito (até 12x)</span>
-                          <ArrowRight className="w-4 h-4 ml-1" />
+                          <CreditCard className="w-4 h-4" />
+                          <span>Pagar no cartão (até 12x)</span>
+                          <ArrowRight className="w-4 h-4" />
                         </>
                       )}
                     </button>
-                    <p className="text-[11px] text-center text-zinc-500">
-                      🔒 Você será direcionado para o ambiente de pagamento oficial e criptografado da Asaas.
+                    <p className="text-xs text-center text-slate-500">
+                      Você será direcionado ao ambiente oficial de pagamento Asaas.
                     </p>
                   </div>
                 )}
@@ -547,16 +562,12 @@ export function AsaasCheckoutModal({
           )}
         </div>
 
-        <div className="px-6 py-3 bg-zinc-900/60 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500 shrink-0">
+        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <div className="flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Processado com segurança via Asaas</span>
+            <Lock className="w-3.5 h-3.5 text-[#0F2942]" />
+            <span>Processado via Asaas</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span>Privacidade LGPD</span>
-            <span>•</span>
-            <span>Acesso Imediato</span>
-          </div>
+          <span>LGPD · Acesso imediato</span>
         </div>
       </div>
     </div>

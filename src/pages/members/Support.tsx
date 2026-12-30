@@ -1,63 +1,92 @@
 import React from 'react';
-import { HelpCircle, Mail, MessageCircle, AlertTriangle } from 'lucide-react';
+import { HelpCircle, MessageCircle, ChevronDown } from 'lucide-react';
 
 export default function Support() {
   return (
-    <div className="p-6 md:p-10 max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <header className="mb-10">
-        <h1 className="text-3xl font-serif font-bold mb-2">Precisa de Ajuda?</h1>
-        <p className="text-zinc-400">Estamos aqui para garantir que sua experiência seja perfeita.</p>
-      </header>
-
-      <div className="grid md:grid-cols-2 gap-8 mb-12">
-        <div className="bg-zinc-900/50 border border-zinc-800 p-8 rounded-3xl hover:border-amber-500/30 transition-colors">
-          <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-6">
-            <HelpCircle className="w-6 h-6 text-amber-500" />
-          </div>
-          <h3 className="text-xl font-bold mb-3">Dúvidas sobre o conteúdo</h3>
-          <p className="text-zinc-400 mb-6 leading-relaxed">
-            Ficou com alguma dúvida sobre o manejo ensinado nas aulas? Nossa equipe técnica está pronta para ajudar.
+    <div className="min-h-screen bg-slate-50/50 text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto space-y-10">
+        <header>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            Atendimento ao Aluno
           </p>
-          <button className="w-full bg-zinc-950 text-white border border-zinc-800 hover:bg-zinc-800 py-3 rounded-xl font-bold transition-colors">
-            Enviar Dúvida
-          </button>
+          <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-slate-900 mt-1">
+            Precisa de ajuda?
+          </h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Nossa equipe de suporte acompanha você em dúvidas técnicas, acesso ou conteúdo do programa.
+          </p>
+        </header>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="bg-white border border-slate-200 p-7 rounded-xl flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center mb-5 text-[#0F2942]">
+                <HelpCircle className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-serif font-semibold text-slate-900 mb-2">
+                Dúvidas sobre o conteúdo
+              </h3>
+              <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                Ficou com alguma dúvida sobre prospecção, roteiros ou estratégias ensinadas nas aulas? Envie sua pergunta para nossa equipe.
+              </p>
+            </div>
+            <a
+              href="mailto:suporte@mestreimobiliario.com.br?subject=Duvida%20sobre%20o%20conteudo"
+              className="w-full text-center bg-white text-slate-900 border border-slate-300 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+            >
+              Enviar dúvida por e-mail
+            </a>
+          </div>
+
+          <div className="bg-white border border-slate-200 p-7 rounded-xl flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-center mb-5 text-emerald-700">
+                <MessageCircle className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-serif font-semibold text-slate-900 mb-2">
+                Suporte direto
+              </h3>
+              <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                Atendimento para questões de acesso, matrícula, pagamento ou emissão do seu certificado.
+              </p>
+            </div>
+            <a
+              href="mailto:suporte@mestreimobiliario.com.br?subject=Suporte%20Mestre%20Imobiliario"
+              className="w-full bg-[#0F2942] hover:bg-[#173B5E] text-white py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Falar com o suporte</span>
+            </a>
+          </div>
         </div>
 
-        <div className="bg-zinc-900/50 border border-zinc-800 p-8 rounded-3xl hover:border-green-500/30 transition-colors">
-          <div className="w-12 h-12 bg-green-500/10 rounded-2xl flex items-center justify-center mb-6">
-            <MessageCircle className="w-6 h-6 text-green-500" />
+        <div className="bg-white border border-slate-200 rounded-xl p-7">
+          <h2 className="text-lg font-serif font-semibold text-slate-900 mb-5">
+            Perguntas frequentes
+          </h2>
+          <div className="divide-y divide-slate-100">
+            {[
+              {
+                q: 'Por quanto tempo tenho acesso ao programa?',
+                a: 'Você tem acesso completo a todas as aulas gravadas, materiais complementares e atualizações do currículo enquanto sua matrícula estiver ativa.',
+              },
+              {
+                q: 'Posso assistir pelo celular e pelo computador?',
+                a: 'Sim. A plataforma funciona em qualquer navegador atualizado no computador, tablet ou celular, sincronizando seu progresso automaticamente.',
+              },
+            ].map((item, i) => (
+              <details key={i} className="group py-4 first:pt-0 last:pb-0">
+                <summary className="flex justify-between items-center text-sm font-medium cursor-pointer list-none text-slate-900 hover:text-[#0F2942] transition-colors">
+                  <span>{item.q}</span>
+                  <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  {item.a}
+                </p>
+              </details>
+            ))}
           </div>
-          <h3 className="text-xl font-bold mb-3">Falar com o Suporte (WhatsApp)</h3>
-          <p className="text-zinc-400 mb-6 leading-relaxed">
-            Problemas de acesso, pagamento, certificados ou dificuldades técnicas na plataforma.
-          </p>
-          <button className="w-full bg-[#25D366] hover:bg-[#20b957] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors shadow-lg shadow-green-500/20">
-            <MessageCircle className="w-5 h-5" />
-            Chamar no WhatsApp
-          </button>
         </div>
-      </div>
-
-      <div className="bg-zinc-950 border border-zinc-900 rounded-3xl p-8">
-         <h2 className="text-xl font-bold mb-6">Perguntas Frequentes (Alunos)</h2>
-         <div className="space-y-4">
-           {[
-             'Por quanto tempo tenho acesso ao curso?',
-             'Posso acessar pelo celular e computador ao mesmo tempo?'
-           ].map((q, i) => (
-             <details key={i} className="group border-b border-zinc-800 pb-4 last:border-0 last:pb-0">
-               <summary className="flex justify-between items-center font-medium cursor-pointer list-none text-zinc-300 hover:text-amber-500 transition-colors">
-                 {q}
-                 <span className="transition group-open:rotate-180">
-                   <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                 </span>
-               </summary>
-               <p className="text-zinc-500 mt-3 leading-relaxed">
-                 Esta é uma resposta demonstrativa. As respostas reais poderão ser editadas através do painel administrativo.
-               </p>
-             </details>
-           ))}
-         </div>
       </div>
     </div>
   );

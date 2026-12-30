@@ -1,620 +1,1172 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Play, Pause, Volume2, VolumeX, ShieldCheck, Check, Star, ChevronRight, 
-  ArrowRight, Award, BookOpen, Users, Clock, Sparkles, CheckCircle2, Hexagon, X, Menu
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  ShieldCheck,
+  Check,
+  Minus,
+  ArrowRight,
+  ChevronDown,
+  X,
+  Menu,
+  Building2,
+  Clock,
+  Lock,
 } from 'lucide-react';
 import { getTexts, fetchTexts, LandingTexts, subscribeToTexts } from '../../lib/landingStore';
-import { mockModules, mockTestimonials, Module, Testimonial } from '../../data/mock';
-import { PreRegisterModal } from '../../components/PreRegisterModal';
+import {
+  mockModules,
+  mockTestimonials,
+  mockFaqs,
+  Testimonial,
+} from '../../data/mock';
+import {
+  Module,
+  Lesson,
+  getStoredModules,
+  getStoredLessons,
+  subscribeCourseStore,
+  syncWithFirestore,
+  isLessonBelongingToModule,
+} from '../../services/courseStore';
+import { NetflixModuleCarousel } from '../../components/NetflixModuleCarousel';
 import { AsaasCheckoutModal } from '../../components/AsaasCheckoutModal';
-import { getActiveAffiliateRef } from '../../modules/affiliates/affiliateTracker';
+
+const HERO_IMAGE = '/src/assets/images/hero_architecture_estate_1798597066642.jpg';
+const ADVISORY_IMAGE = '/src/assets/images/editorial_negotiation_table_1798597065851.jpg';
+const FALLBACK_MODULE_IMAGES = [
+  '/src/assets/images/module_blueprint_study_1798597067177.jpg',
+  '/src/assets/images/module_urban_skyline_1798597066367.jpg',
+  '/src/assets/images/editorial_negotiation_table_1798597065851.jpg',
+  '/src/assets/images/module_luxury_residence_1798597065805.jpg',
+  '/src/assets/images/module_private_villa_1798597066883.jpg',
+];
+
+const TESTIMONIAL_HIGHLIGHTS: Record<string, string> = {
+  t_1: 'Exclusividade em Alphaville',
+  t_2: '2× mais conversão de visitas',
+  t_3: 'Padronização de equipe (12 corretores)',
+};
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default function LandingPage() {
-    const vslVideoRef = useRef<HTMLVideoElement>(null);
-  const [videoUrl, setVideoUrl] = useState<string | undefined>(undefined);
-  const [vslVideoUrl, setVslVideoUrl] = useState<string | undefined>(undefined);
+  const vslVideoRef = useRef<HTMLVideoElement>(null);
+  const [videoUrl, setVideoUrl] = useState<string>('');
+  const [vslVideoUrl, setVslVideoUrl] = useState<string>('');
   const [texts, setTexts] = useState<LandingTexts | null>(null);
+  const [modules, setModules] = useState<Module[]>(() => {
+    const stored = getStoredModules();
+    return stored.length > 0 ? stored : mockModules;
+  });
+  const [lessons, setLessons] = useState<Lesson[]>(getStoredLessons);
   const [selectedModule, setSelectedModule] = useState<Module | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(mockFaqs[0]?.id || null);
 
-  // Custom Player State for VSL
+  // VSL video state
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
-  // Asaas Checkout Modal state
+  // Checkout Modal state
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+
+  // Failed image tracking for zero-broken-image fallback
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const markImageFailed = (key: string) => {
+    setFailedImages((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
 
   const handleCheckout = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
-    /* trackInitiateCheckout removed */
+    setSelectedModule(null);
+    setMobileMenuOpen(false);
     setIsCheckoutOpen(true);
   };
 
   const togglePlay = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (vslVideoRef.current) {
-      if (isPlaying) {
-        vslVideoRef.current.pause();
-      } else {
-        vslVideoRef.current.play().catch(() => {});
-        /* trackVideoPlay removed */
-      }
-      setIsPlaying(!isPlaying);
+    if (!vslVideoUrl || !vslVideoRef.current) return;
+    if (isPlaying) {
+      vslVideoRef.current.pause();
+    } else {
+      vslVideoRef.current.play().catch(() => {});
     }
+    setIsPlaying(!isPlaying);
   };
 
   const toggleMute = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (vslVideoRef.current) {
-      vslVideoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
+    if (!vslVideoRef.current) return;
+    vslVideoRef.current.muted = !isMuted;
+    setIsMuted(!isMuted);
   };
 
   useEffect(() => {
-    // First load from local storage for instant render
     const loadedTexts = getTexts();
     setTexts(loadedTexts);
     setVideoUrl(loadedTexts.videoBackgroundUrl || '');
     setVslVideoUrl(loadedTexts.vslVideoUrl || '');
-    
-    // Fetch fresh from Firestore immediately for mobile/other devices
-    fetchTexts().then(freshTexts => {
-      if (freshTexts) {
-        setTexts(freshTexts);
-        setVideoUrl(freshTexts.videoBackgroundUrl || '');
-        setVslVideoUrl(freshTexts.vslVideoUrl || '');
-      }
-    }).catch(() => {});
 
-    // Subscribe to Firestore updates
-    const unsubscribe = subscribeToTexts((updatedTexts) => {
+    fetchTexts()
+      .then((freshTexts) => {
+        if (freshTexts) {
+          setTexts(freshTexts);
+          setVideoUrl(freshTexts.videoBackgroundUrl || '');
+          setVslVideoUrl(freshTexts.vslVideoUrl || '');
+        }
+      })
+      .catch(() => {});
+
+    const unsubscribeTexts = subscribeToTexts((updatedTexts) => {
       setTexts(updatedTexts);
       setVideoUrl(updatedTexts.videoBackgroundUrl || '');
       setVslVideoUrl(updatedTexts.vslVideoUrl || '');
     });
 
-    return () => unsubscribe();
+    const unsubscribeCourse = subscribeCourseStore(() => {
+      const storedMods = getStoredModules();
+      setModules(storedMods.length > 0 ? storedMods : mockModules);
+      setLessons(getStoredLessons());
+    });
+    syncWithFirestore();
+
+    return () => {
+      unsubscribeTexts();
+      unsubscribeCourse();
+    };
   }, []);
 
   useEffect(() => {
-    if (selectedModule) {
+    if (selectedModule || mobileMenuOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
     }
-    return () => { document.body.style.overflow = 'unset'; }
-  }, [selectedModule]);
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [selectedModule, mobileMenuOpen]);
 
+  const lessonCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    modules.forEach((m) => {
+      map[m.id] = lessons.filter((l) => isLessonBelongingToModule(l, m)).length;
+    });
+    return map;
+  }, [modules, lessons]);
 
+  const selectedModuleLessons = useMemo(() => {
+    if (!selectedModule) return [];
+    return lessons
+      .filter((l) => isLessonBelongingToModule(l, selectedModule))
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  }, [selectedModule, lessons]);
 
-  const optimizeImgUrl = (url?: string, width = 600, quality = 75): string => {
-    if (!url) return '';
-    if (url.includes('images.unsplash.com')) {
-      const base = url.split('?')[0];
-      return `${base}?auto=format&fit=crop&w=${width}&q=${quality}`;
-    }
-    return url;
-  };
-
-  const getModuleCover = (mod: { id?: string; order?: number; thumbnail?: string; salesCoverUrl?: string } | null, index: number = 0): string => {
-    if (!mod) return '/modules/module-1.jpg';
-    const rawOrder = (mod && typeof mod.order === 'number' && !isNaN(mod.order)) ? mod.order : index + 1;
+  const getModuleCover = (
+    mod: { id?: string; order?: number; thumbnail?: string; salesCoverUrl?: string } | null,
+    index = 0
+  ): string => {
+    const fallback = FALLBACK_MODULE_IMAGES[index % FALLBACK_MODULE_IMAGES.length];
+    if (!mod) return fallback;
+    const rawOrder = typeof mod.order === 'number' && !isNaN(mod.order) ? mod.order : index + 1;
     const order = Math.min(Math.max(rawOrder, 1), 12);
 
-    if (mod.salesCoverUrl) {
+    if (mod.salesCoverUrl && !mod.salesCoverUrl.includes('unsplash.com')) {
       return mod.salesCoverUrl;
     }
 
     const covers = texts?.moduleCovers || {};
     const modId = mod.id || '';
-    const cand = (
+    const candidate =
       covers[modId] ||
       covers[`m${order}`] ||
       covers[`mod-${order}`] ||
       covers[`${order}`] ||
       covers[modId.replace(/^mod-?/, 'm')] ||
-      covers[modId.replace(/^m/, 'mod-')] ||
-      mod.thumbnail
-    );
+      covers[modId.replace(/^m/, 'mod-')];
 
-    return cand || `/modules/module-${order}.jpg`;
+    if (candidate && !candidate.includes('unsplash.com')) {
+      return candidate;
+    }
+
+    if (mod.thumbnail && !mod.thumbnail.includes('unsplash.com')) {
+      return mod.thumbnail;
+    }
+
+    return fallback;
   };
 
+  const bentoPillars = [
+    {
+      number: '01',
+      title: 'Captação com exclusividade',
+      description:
+        'Abordagem direta com proprietários e apresentação de estudo comparativo para captar imóveis bem precificados sem disputa predatória.',
+      cover: texts?.feature1CoverUrl,
+    },
+    {
+      number: '02',
+      title: 'Visitas que geram proposta',
+      description:
+        'Roteiro completo de qualificação prévia, condução consultiva no imóvel e fechamento de objeções de preço com firmeza.',
+      cover: texts?.feature2CoverUrl,
+    },
+    {
+      number: '03',
+      title: 'Do sinal ao registro em cartório',
+      description:
+        'Checklist documental, aprovação de crédito bancário, FGTS e acompanhamento até a comissão cair na sua conta sem sustos.',
+      cover: texts?.feature3CoverUrl,
+    },
+  ];
+
+  const vslPoster =
+    texts?.vslCoverUrl && !texts.vslCoverUrl.includes('unsplash.com')
+      ? texts.vslCoverUrl
+      : ADVISORY_IMAGE;
+
+  const instructorPhoto =
+    texts?.instructorPhotoUrl ||
+    '/assets/aistudio/SaveClip.App_773209358_17897075637571993_6776315997914122731_n_118ca060.jpg';
+
   return (
-    <div className="min-h-screen text-zinc-50 font-sans relative">
-            
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/60 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <Hexagon className="w-8 h-8 text-blue-500" fill="currentColor" />
-            <span className="text-lg sm:text-xl font-serif font-bold tracking-wide">MESTRE IMOBILIÁRIO</span>
+    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased">
+      {/* Top Bar — Strict 3-Zone Contract */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-6 h-16 sm:h-[72px] flex items-center justify-between gap-8">
+          {/* Zone 1: Single clean wordmark */}
+          <Link
+            to="/"
+            className="font-display text-lg sm:text-xl font-bold tracking-[-0.03em] text-slate-900 whitespace-nowrap shrink-0"
+          >
+            Mestre Imobiliário
           </Link>
 
-          {/* Links do Menu Central (Desktop) */}
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-            <a href="#o-curso" className="hover:text-blue-500 transition-colors">O Curso</a>
-            <a href="#depoimentos" className="hover:text-blue-500 transition-colors">Depoimentos</a>
-            <a href="#faq" className="hover:text-blue-500 transition-colors">FAQ</a>
-          </div>
-
-          {/* Ações da Direita (Visíveis no Mobile e Desktop) */}
-          <div className="flex items-center gap-2 sm:gap-4">
-
-            <Link 
-              to="/login" 
-              className="text-xs sm:text-sm font-medium hover:text-blue-500 transition-colors px-1.5 sm:px-2 py-1 text-zinc-300 hover:text-white"
+          {/* Zone 2: 5 concise single-line nav links */}
+          <nav
+            aria-label="Navegação principal"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          >
+            <a
+              href="#metodologia"
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
             >
-              Login
-            </Link>
-
-            <a 
-              href="#oferta" 
-              className="hidden sm:inline-flex bg-blue-500 hover:bg-blue-600 text-zinc-950 px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all active:scale-95"
-            >
-              COMEÇAR AGORA
+              Método
             </a>
+            <a
+              href="#o-curso"
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Módulos
+            </a>
+            <a
+              href="#mentor"
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Mentor
+            </a>
+            <a
+              href="#depoimentos"
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Resultados
+            </a>
+            <Link
+              to="/login"
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Área do Aluno
+            </Link>
+          </nav>
+
+          {/* Zone 3: Single Primary Action */}
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="#oferta"
+              className="hidden md:inline-flex items-center justify-center bg-[#0F2942] hover:bg-[#173B5E] text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+            >
+              Garantir vaga
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
-      </header>
 
-      {/* Hero Section */}
-      <section className="relative min-h-[100svh] flex flex-col pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
-
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 w-full my-auto">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-transparent/80 border border-zinc-800 text-xs font-medium text-blue-500 mb-6 uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-              Escola de Corretores de Alta Performance
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif font-bold leading-tight mb-4">
-              Curso para Corretores <br/>
-              <span className="text-blue-500">Mestre Imobiliário</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-zinc-300 font-medium mb-4">
-              {texts?.heroLeadTitle || "O Método Definitivo para Corretores de Alta Performance"}
-            </p>
-            <p className="text-lg text-zinc-400 mb-10 max-w-xl leading-relaxed">
-              {texts?.heroLeadSubtitle || "Domine a prospecção ativa, técnicas avançadas de negociação, fechamento de alto padrão e venda de imóveis com consistência."}
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 mb-10">
-              <button onClick={handleCheckout} className="bg-blue-500 hover:bg-blue-600 text-zinc-950 px-8 py-4 rounded-xl font-bold text-center transition-all transform hover:scale-105 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">
-                <Play className="w-5 h-5" fill="currentColor" />
-                QUERO SER UM MESTRE
-              </button>
-              <a href="#o-curso" className="bg-zinc-800/80 hover:bg-zinc-700 text-white border border-zinc-700 px-8 py-4 rounded-xl font-bold text-center transition-all flex items-center justify-center">
-                CONHECER O CURSO
+        {/* Mobile Menu Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-6 py-5 space-y-4">
+            <nav className="flex flex-col space-y-3 text-sm font-medium text-slate-700">
+              <a href="#metodologia" onClick={() => setMobileMenuOpen(false)} className="py-1">
+                Método
+              </a>
+              <a href="#o-curso" onClick={() => setMobileMenuOpen(false)} className="py-1">
+                Módulos
+              </a>
+              <a href="#mentor" onClick={() => setMobileMenuOpen(false)} className="py-1">
+                Mentor
+              </a>
+              <a href="#depoimentos" onClick={() => setMobileMenuOpen(false)} className="py-1">
+                Resultados
+              </a>
+              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="py-1">
+                Área do Aluno
+              </Link>
+            </nav>
+            <div className="pt-3 border-t border-slate-200">
+              <a
+                href="#oferta"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full inline-flex items-center justify-center bg-[#0F2942] hover:bg-[#173B5E] text-white px-5 py-3 rounded-xl text-sm font-semibold transition-colors"
+              >
+                Garantir vaga
               </a>
             </div>
-
-            <div className="grid grid-cols-2 gap-4 text-sm text-zinc-400 font-medium">
-              <div className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Prospecção de clientes</div>
-              <div className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Técnicas de fechamento</div>
-              <div className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Vendas de alto padrão</div>
-              <div className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Certificado oficial</div>
-            </div>
           </div>
-        </div>
-      </section>
+        )}
+      </header>
 
-      {/* Streaming Experience Preview */}
-      <section className="pt-16 pb-8 md:py-32 bg-transparent relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-16">
-          <div className="md:w-1/2">
-            <h2 className="text-3xl md:text-5xl font-serif font-bold mb-6">{texts?.heroTitle || "Aprenda como você assiste às suas séries favoritas."}</h2>
-            <p className="text-xl text-zinc-400 mb-8">
-              {texts?.heroSubtitle || "Você entra, escolhe uma aula e continua exatamente de onde parou."}
-            </p>
-            <ul className="space-y-4">
-              <li className="flex items-center gap-3 text-zinc-300"><Check className="text-blue-500 w-5 h-5"/> Player de vídeo em alta qualidade</li>
-              <li className="flex items-center gap-3 text-zinc-300"><Check className="text-blue-500 w-5 h-5"/> Progresso salvo automaticamente</li>
-              <li className="flex items-center gap-3 text-zinc-300"><Check className="text-blue-500 w-5 h-5"/> Acesso liberado no celular e computador</li>
-            </ul>
-          </div>
-          <div className="w-full md:w-1/2 relative flex flex-col items-center">
-            <div 
-              className="w-full aspect-video bg-transparent rounded-xl shadow-2xl border border-zinc-800 overflow-hidden relative mb-8 group cursor-pointer"
-              onClick={() => togglePlay()}
-            >
-              {texts?.vslCoverUrl && (
-                <img 
-                  src={optimizeImgUrl(texts.vslCoverUrl, 960, 80)} 
-                  alt="Apresentação do Curso Mestre Imobiliário para Corretores" 
-                  loading="eager"
-                  decoding="async"
-                  {...({ fetchpriority: "high" } as any)}
-                  width="800"
-                  height="450"
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 z-15 ${isPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-none'}`}
-                  style={{ zIndex: 15 }}
-                />
-              )}
-
-              {vslVideoUrl ? (
-                <>
-                  <video 
-                    ref={vslVideoRef}
-                    playsInline
-                    preload="metadata"
-                    className="relative z-10 w-full h-full object-cover"
-                    src={vslVideoUrl} 
-                    poster={texts?.vslCoverUrl}
-                    onPlay={() => setIsPlaying(true)}
-                    onPause={() => setIsPlaying(false)}
-                  />
-
-                  {/* Glass Controls Bar (Bottom) - Always visible on mobile, hover on desktop */}
-                  <div className="absolute z-30 bottom-4 left-4 right-4 flex justify-between items-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
-                    <button 
-                      onClick={(e) => togglePlay(e)}
-                      className="backdrop-blur-xl bg-white/10 hover:bg-white/20 text-white p-3 rounded-full border border-white/20 transition-all shadow-xl"
-                    >
-                      {isPlaying ? <Pause className="w-5 h-5" fill="currentColor" /> : <Play className="w-5 h-5 ml-0.5" fill="currentColor" />}
-                    </button>
-                    
-                    <button 
-                      onClick={(e) => toggleMute(e)}
-                      className="backdrop-blur-xl bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-full border border-white/20 transition-all flex items-center gap-2 text-sm font-medium shadow-xl"
-                    >
-                      {isMuted ? (
-                        <>
-                          <VolumeX className="w-5 h-5" />
-                          <span>Ativar Som</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 className="w-5 h-5" />
-                          <span>Mudo</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="relative z-20 w-full h-full flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                  <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                </div>
-              )}
-            </div>
-            
-            <a href="#oferta" className="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-zinc-950 px-6 sm:px-8 py-4 rounded-xl text-base sm:text-lg font-bold transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] hover:shadow-[0_0_40px_rgba(245,158,11,0.5)] hover:-translate-y-1 flex items-center justify-center gap-2 sm:gap-3 text-center">
-              <Play className="w-5 h-5 shrink-0" fill="currentColor" />
-              <span>QUERO SER UM MESTRE IMOBILIÁRIO</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Modules Section */}
-      <section id="o-curso" className="pt-8 pb-16 md:py-24 bg-transparent overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 relative">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-            <div>
-              <span className="text-blue-500 font-bold uppercase tracking-wider text-sm">O Que Você Vai Aprender</span>
-              <h2 className="text-3xl md:text-5xl font-serif font-bold mt-4">Do primeiro atendimento ao fechamento <br/>de contratos de alto padrão.</h2>
-            </div>
-            <div className="flex gap-2 hidden md:flex">
-              <button 
-                onClick={() => {
-                  const carousel = document.getElementById('modules-carousel');
-                  if (carousel) carousel.scrollBy({ left: -360, behavior: 'smooth' });
-                }}
-                className="w-12 h-12 rounded-full border border-zinc-700 flex items-center justify-center hover:border-blue-500 hover:text-blue-500 transition-colors"
-              >
-                &larr;
-              </button>
-              <button 
-                onClick={() => {
-                  const carousel = document.getElementById('modules-carousel');
-                  if (carousel) carousel.scrollBy({ left: 360, behavior: 'smooth' });
-                }}
-                className="w-12 h-12 rounded-full border border-zinc-700 flex items-center justify-center hover:border-blue-500 hover:text-blue-500 transition-colors"
-              >
-                &rarr;
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Horizontal Carousel */}
-        <div className="pl-6 md:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          <div 
-            id="modules-carousel"
-            className="flex overflow-x-auto gap-6 pb-12 pt-4 pr-6 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] scroll-smooth"
-          >
-            {mockModules.map((mod, i) => {
-              const coverUrl = getModuleCover(mod, i);
-              
-              return (
-                <div 
-                  key={mod.id} 
-                  className="snap-start shrink-0 w-[85vw] sm:w-[320px] aspect-[3/4] rounded-2xl border border-zinc-800 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-2 group relative flex flex-col justify-end p-6 cursor-pointer overflow-hidden shadow-xl"
-                  onClick={() => setSelectedModule(mod as unknown as Module)}
-                >
-                  <img 
-                    src={optimizeImgUrl(coverUrl, 480, 75)} 
-                    alt={mod.title}
-                    loading="lazy"
-                    decoding="async"
-                    width="320"
-                    height="426"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <div className="absolute inset-0 bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 mix-blend-overlay"></div>
-                  
-                  <div className="relative z-10 transform transition-transform duration-300 group-hover:translate-y-[-8px]">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-blue-500 font-mono font-bold text-2xl drop-shadow-md">
-                        {(i + 1).toString().padStart(2, '0')}
-                      </span>
-                      <Play className="w-10 h-10 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 drop-shadow-lg scale-75 group-hover:scale-100" fill="currentColor" />
-                    </div>
-                    <h3 className="text-xl font-bold mb-2 text-white drop-shadow-md leading-tight">{mod.title}</h3>
-                    <p className="text-zinc-300 text-sm line-clamp-3 drop-shadow-md leading-relaxed">{mod.description}</p>
-                  </div>
-                </div>
-              );
-            })}
-            
-            {/* Right Spacer to allow last item to scroll into center comfortably */}
-            <div className="w-[10vw] shrink-0 sm:w-[20vw]"></div>
-          </div>
-        </div>
-      </section>
-
-
-      
-      {/* Instructor Section */}
-      <section className="py-24 bg-transparent relative border-t border-zinc-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="relative">
-              <div className="absolute -inset-4 bg-blue-500/10 rounded-3xl blur-xl"></div>
-              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-900">
-                <img 
-                  src={texts?.instructorPhotoUrl || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"} 
-                  alt={texts?.instructorName || "Professor William Balduino - Mestre Imobiliário"} 
-                  loading="lazy" 
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-400 mb-6 uppercase tracking-wider">
-                {texts?.instructorTitle || "Mentor Oficial"}
-              </div>
-              <h2 className="text-3xl md:text-5xl font-serif font-bold mb-6 text-white">
-                Quem é {texts?.instructorName || "William Balduino"}?
-              </h2>
-              <p className="text-lg text-zinc-300 leading-relaxed mb-6">
-                {texts?.instructorBio || "Especialista em vendas imobiliárias de alto padrão e formação de corretores de alta performance. Com anos de experiência prática no mercado imobiliário, William Balduino desenvolveu o método definitivo para transformar corretores iniciantes e experientes em verdadeiras máquinas de fechamento."}
-              </p>
-              {texts?.instructorBio2 && (
-                <p className="text-zinc-400 leading-relaxed mb-8">
-                  {texts.instructorBio2}
+      <main>
+        {/* 1. HERO — Modern High-Converting Swiss-Tech Editorial */}
+        <section
+          className="relative bg-white pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(15, 41, 66, 0.065) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        >
+          <div className="max-w-6xl mx-auto px-6 relative z-10">
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+              {/* Left Column: High-Impact Proposition */}
+              <div className="lg:col-span-6 flex flex-col justify-center">
+                <p className="text-sm font-semibold text-[#0F2942] mb-5 tracking-tight">
+                  Formação Comercial <span aria-hidden="true" className="mx-2 text-slate-300">/</span> Mercado Imobiliário
                 </p>
-              )}
-              <div className="grid grid-cols-2 gap-6 pt-6 border-t border-zinc-800">
-                <div>
-                  <h4 className="text-3xl font-bold text-blue-400 mb-1">{texts?.instructorStat1Number || "+10 Anos"}</h4>
-                  <p className="text-sm text-zinc-400">{texts?.instructorStat1Label || "De experiência no mercado imobiliário"}</p>
+
+                <h1 className="font-display text-[clamp(2.35rem,4.2vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.035em] text-slate-900 mb-6">
+                  {texts?.heroLeadTitle ||
+                    'Pare de depender da sorte. Domine o método completo da corretagem de alto padrão.'}
+                </h1>
+
+                <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed mb-8 max-w-xl">
+                  {texts?.heroLeadSubtitle ||
+                    'Da captação com exclusividade à assinatura em cartório: um treinamento prático para corretores que querem previsibilidade comercial, autoridade nas visitas e fechamentos consistentes.'}
+                </p>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={handleCheckout}
+                    className="inline-flex items-center justify-center gap-2.5 bg-[#0F2942] hover:bg-[#173B5E] text-white px-7 py-4 rounded-xl text-sm font-semibold shadow-sm hover:shadow-md transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <span>{texts?.ctaText || 'Garantir minha matrícula'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <a
+                    href="#o-curso"
+                    className="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 px-6 py-4 rounded-xl text-sm font-semibold text-slate-800 border border-slate-200 hover:border-slate-300 transition-colors whitespace-nowrap"
+                  >
+                    <span>Explorar os 9 módulos</span>
+                  </a>
                 </div>
-                <div>
-                  <h4 className="text-3xl font-bold text-blue-400 mb-1">{texts?.instructorStat2Number || "Milhares"}</h4>
-                  <p className="text-sm text-zinc-400">{texts?.instructorStat2Label || "De corretores capacitados em todo o Brasil"}</p>
+
+                {/* Clean Unboxed Trust Line */}
+                <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-500">
+                  <span>Acesso imediato</span>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span>9 módulos em alta definição</span>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span>Garantia incondicional de 7 dias</span>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Testimonials */}
-      <section id="depoimentos" className="py-24 bg-transparent border-t border-zinc-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-serif font-bold">Quem já escalou suas vendas com o Mestre Imobiliário</h2>
-          </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            {mockTestimonials.map((t: Testimonial) => (
-              <div key={t.id} className="bg-transparent/50 p-8 rounded-2xl border border-zinc-800">
-                <div className="flex text-blue-500 mb-6">
-                  {[...Array(t.rating)].map((_, i) => <Star key={i} className="w-5 h-5" fill="currentColor" />)}
-                </div>
-                <p className="text-lg text-zinc-300 italic mb-8">"{t.content}"</p>
-                <div className="flex items-center gap-4">
-                  <img 
-                    src={optimizeImgUrl(t.avatar, 120, 80)} 
-                    alt={t.name} 
-                    loading="lazy" 
-                    decoding="async"
-                    width="56"
-                    height="56"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/abel-avatar.jpg';
-                    }}
-                    className="w-14 h-14 rounded-full object-cover bg-zinc-800" 
-                  />
-                  <div>
-                    <h4 className="font-bold text-white">{t.name}</h4>
-                    <p className="text-sm text-zinc-500">{t.profession} • {t.city}</p>
+              {/* Right Column: Flagship Architectural Showcase */}
+              <div className="lg:col-span-6">
+                <div className="relative h-full min-h-[340px] sm:min-h-[430px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-xl shadow-slate-900/[0.06] bg-slate-100 group">
+                  {videoUrl ? (
+                    <video
+                      src={videoUrl}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="w-full h-full object-cover bg-video"
+                    />
+                  ) : !failedImages['hero'] ? (
+                    <img
+                      src={HERO_IMAGE}
+                      alt="Arquitetura residencial contemporânea de alto padrão"
+                      referrerPolicy="no-referrer"
+                      loading="eager"
+                      decoding="async"
+                      onError={() => markImageFailed('hero')}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-500 p-8 text-center">
+                      <Building2 className="w-10 h-10 mb-3 text-slate-400" />
+                      <span className="font-display text-lg font-semibold text-slate-700">
+                        Mestre Imobiliário
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Measured Bottom Scrim + Quick Preview Trigger */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
+                    <div className="text-white">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-white/75 mb-1">
+                        Programa Completo · William Balduino
+                      </p>
+                      <p className="font-display text-base sm:text-lg font-semibold leading-snug">
+                        Da prospecção ativa ao fechamento de alto ticket
+                      </p>
+                    </div>
+                    <a
+                      href="#metodologia"
+                      aria-label="Assistir apresentação do método"
+                      className="w-12 h-12 rounded-full bg-white text-[#0F2942] hover:scale-105 flex items-center justify-center shadow-lg transition-transform shrink-0"
+                    >
+                      <Play className="w-5 h-5 fill-current ml-0.5" />
+                    </a>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Offer / CTA */}
-      <div id="pre-cadastro" className="scroll-mt-20"></div>
-      <section id="oferta" className="py-24 relative overflow-hidden bg-transparent">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=70')] opacity-10 bg-cover bg-center"></div>
-        <div className="max-w-4xl mx-auto px-6 relative z-10">
-          <div className="bg-transparent/90 backdrop-blur-xl p-10 md:p-16 rounded-3xl border border-blue-500/30 shadow-2xl shadow-blue-500/10 text-center">
-            <h2 className="text-4xl md:text-5xl font-serif font-bold mb-8">Tudo o que você precisa para dominar o mercado imobiliário</h2>
-            
-            <div className="grid md:grid-cols-2 gap-6 text-left mb-12 max-w-2xl mx-auto">
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 text-zinc-300"><Check className="text-green-500 w-5 h-5"/> Curso completo de alta performance</li>
-                <li className="flex items-center gap-3 text-zinc-300"><Check className="text-green-500 w-5 h-5"/> Técnicas de prospecção e leads</li>
-                <li className="flex items-center gap-3 text-zinc-300"><Check className="text-green-500 w-5 h-5"/> Aulas em vídeo HD</li>
-                <li className="flex items-center gap-3 text-zinc-300"><Check className="text-green-500 w-5 h-5"/> Acesso pelo celular</li>
-              </ul>
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 text-zinc-300"><Check className="text-green-500 w-5 h-5"/> Área de membros exclusiva</li>
-                <li className="flex items-center gap-3 text-zinc-300"><Check className="text-green-500 w-5 h-5"/> Certificado oficial</li>
-              </ul>
             </div>
 
-            <div className="mb-8">
-              <span className="text-zinc-400 line-through text-xl">{texts?.priceDe || "De R$ 997,00"}</span>
-              <div className="text-blue-500 flex justify-center items-end gap-2 mt-2">
-                <span className="text-2xl font-bold">12x de</span>
-                <span className="text-6xl font-bold">{texts?.pricePor || "R$ 97,00"}</span>
+            {/* Full-Width Quantified Proof Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 pt-10 mt-14 border-t border-slate-200 bg-white/80 backdrop-blur-[2px]">
+              <div>
+                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums tracking-tight">
+                  09 módulos
+                </p>
+                <p className="text-sm text-slate-600 mt-1">Da captação à escritura em cartório</p>
               </div>
-              <p className="text-zinc-400 mt-2">{texts?.priceAvista || "ou R$ 997,00 à vista"}</p>
+              <div>
+                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums tracking-tight">
+                  +10 anos
+                </p>
+                <p className="text-sm text-slate-600 mt-1">Experiência prática em vendas imobiliárias</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums tracking-tight">
+                  100% online
+                </p>
+                <p className="text-sm text-slate-600 mt-1">Aulas gravadas em alta definição</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums tracking-tight">
+                  7 dias
+                </p>
+                <p className="text-sm text-slate-600 mt-1">Garantia incondicional de reembolso</p>
+              </div>
             </div>
-
-            <button 
-              onClick={handleCheckout}
-              className="w-full md:w-auto bg-blue-500 hover:bg-blue-600 text-zinc-950 px-12 py-5 rounded-xl font-bold text-xl transition-all transform hover:scale-105 shadow-xl shadow-blue-500/20 disabled:opacity-50 flex items-center justify-center mx-auto"
-            >
-              {texts?.ctaText || "QUERO SER UM MESTRE IMOBILIÁRIO"}
-            </button>
-            <p className="mt-6 flex items-center justify-center gap-2 text-sm text-zinc-400">
-              <ShieldCheck className="w-5 h-5 text-green-500" />
-              Garantia incondicional de 7 dias
-            </p>
-
-
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Footer */}
-      <footer className="bg-transparent pt-20 pb-10 border-t border-zinc-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-4 gap-12 mb-16">
-            <div className="col-span-2">
-              <div className="flex items-center gap-2 mb-6">
-                <Hexagon className="w-8 h-8 text-blue-500" fill="currentColor" />
-                <span className="text-xl font-serif font-bold tracking-wide">MESTRE IMOBILIÁRIO</span>
-              </div>
-              <p className="text-zinc-400 max-w-sm">
-                A escola definitiva para corretores de imóveis que desejam dominar a alta performance, prospecção e fechamento de vendas.
+        {/* 2. NETFLIX-STYLE AUTO-GLIDING MODULE CAROUSEL (SHOWSTOPPER) */}
+        <section id="o-curso" className="bg-white border-t border-slate-200/80 py-20 md:py-28 overflow-x-clip">
+          <NetflixModuleCarousel
+            modules={modules}
+            getModuleCover={getModuleCover}
+            onSelectModule={(mod) => setSelectedModule(mod)}
+            lessonCounts={lessonCounts}
+          />
+
+          <div className="max-w-6xl mx-auto px-6 mt-12">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-8 border-t border-slate-200">
+              <p className="text-sm text-slate-600">
+                Todos os <strong className="text-slate-900 font-semibold">{modules.length} módulos</strong> e materiais de apoio são liberados imediatamente na sua área de membros.
+              </p>
+              <button
+                type="button"
+                onClick={handleCheckout}
+                className="inline-flex items-center justify-center gap-2 bg-[#0F2942] hover:bg-[#173B5E] text-white px-6 py-3 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer self-start sm:self-auto"
+              >
+                <span>Liberar acesso completo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. ASYMMETRIC MODERN BENTO GRID & VIDEO SHOWCASE */}
+        <section id="metodologia" className="bg-slate-50/80 border-t border-slate-200/80 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+                Como o método funciona
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-[-0.03em] text-slate-900 leading-[1.08] mb-4">
+                {texts?.heroTitle ||
+                  'Um método validado em campo — estruturado para a rotina real do corretor.'}
+              </h2>
+              <p className="text-base text-slate-600 leading-relaxed">
+                {texts?.heroSubtitle ||
+                  'Aulas diretas em alta definição, roteiros aplicáveis imediatamente e organização por etapa da venda para você evoluir sem perder tempo com teoria vazia.'}
               </p>
             </div>
-            <div>
-              <h4 className="font-bold text-white mb-6">Navegação</h4>
-              <ul className="space-y-3 text-zinc-400">
-                <li><a href="#" className="hover:text-blue-500">Início</a></li>
-                <li><a href="#o-curso" className="hover:text-blue-500">O Curso</a></li>
-                <li><Link to="/blog" className="hover:text-blue-500">Blog Imobiliário</Link></li>
-                <li><Link to="/login" className="hover:text-blue-500">Área de Membros (Login)</Link></li>
+
+            {/* Asymmetric Bento Row 1: 7-col Video Stage + 5-col Contrasting Pillars */}
+            <div className="grid lg:grid-cols-12 gap-5 mb-5">
+              {/* Large Video / Editorial Showcase */}
+              <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col">
+                <div
+                  className={`relative aspect-video w-full bg-slate-900 overflow-hidden group ${
+                    vslVideoUrl ? 'cursor-pointer' : ''
+                  }`}
+                  onClick={() => vslVideoUrl && togglePlay()}
+                >
+                  {vslVideoUrl ? (
+                    <>
+                      <img
+                        src={vslPoster}
+                        alt="Apresentação do programa Mestre Imobiliário"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 z-10 ${
+                          isPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                        }`}
+                      />
+                      <video
+                        ref={vslVideoRef}
+                        playsInline
+                        preload="metadata"
+                        className="relative z-0 w-full h-full object-cover"
+                        src={vslVideoUrl}
+                        poster={vslPoster}
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                      />
+
+                      {!isPlaying && (
+                        <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/25">
+                          <span className="w-16 h-16 rounded-full bg-white text-[#0F2942] flex items-center justify-center shadow-xl transition-transform group-hover:scale-105">
+                            <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="absolute z-30 bottom-4 left-4 right-4 flex justify-between items-center">
+                        <button
+                          type="button"
+                          onClick={togglePlay}
+                          aria-label={isPlaying ? 'Pausar vídeo' : 'Reproduzir vídeo'}
+                          className="bg-white/95 hover:bg-white text-slate-900 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                          <span>{isPlaying ? 'Pausar' : 'Assistir'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={toggleMute}
+                          aria-label={isMuted ? 'Ativar som' : 'Silenciar'}
+                          className="bg-white/95 hover:bg-white text-slate-900 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                          <span>{isMuted ? 'Ativar som' : 'Mudo'}</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : !failedImages['vslPoster'] ? (
+                    <img
+                      src={vslPoster}
+                      alt="Ambiente consultivo de negociação imobiliária"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => markImageFailed('vslPoster')}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-500 p-8">
+                      <Building2 className="w-10 h-10 mb-2 text-slate-400" />
+                      <span className="text-sm font-medium">Apresentação da Metodologia</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-1">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-slate-900 mb-1">
+                      Plataforma limpa, progresso automático
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Assista pelo computador ou celular entre visitas e retome exatamente de onde parou.
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs text-slate-500 shrink-0 tabular-nums">
+                    HD 1080p
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Stacked Bento Tiles: Executive Navy Anchor + Pure White Card */}
+              <div className="lg:col-span-5 flex flex-col gap-5">
+                <div className="bg-[#0F2942] text-white rounded-2xl p-7 sm:p-8 flex flex-col justify-between flex-1">
+                  <div>
+                    <p className="font-mono text-xs text-slate-300 mb-3">
+                      Pilar central · Conversão
+                    </p>
+                    <h3 className="font-display text-2xl font-bold leading-snug mb-3">
+                      Pare de brigar por comissão em imóveis abertos.
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      Aprenda o posicionamento consultivo que convence proprietários a assinarem exclusividade e faz compradores confiarem na sua curadoria desde a primeira reunião.
+                    </p>
+                  </div>
+                  <div className="pt-6 mt-6 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
+                    <span>Roteiros reais de abordagem</span>
+                    <span className="font-mono tabular-nums text-white">Módulos 02–05</span>
+                  </div>
+                </div>
+
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <p className="font-mono text-xs text-slate-500 mb-2">
+                      Blindagem jurídica · Cartório
+                    </p>
+                    <h3 className="font-display text-xl font-bold text-slate-900 leading-snug mb-2">
+                      Fechamento seguro do sinal à escritura.
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Domine certidões, análise de crédito, uso de FGTS e trâmites bancários para nunca mais ver uma venda cair na reta final.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bento Row 2: 3 Structured Process Cards */}
+            <div className="grid md:grid-cols-3 gap-5">
+              {bentoPillars.map((pillar, idx) => (
+                <div
+                  key={pillar.number}
+                  className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col"
+                >
+                  {pillar.cover && !failedImages[`fc-${idx}`] && (
+                    <div className="aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-slate-100">
+                      <img
+                        src={pillar.cover}
+                        alt={pillar.title}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        onError={() => markImageFailed(`fc-${idx}`)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 sm:p-7 flex flex-col flex-1">
+                    <span className="font-mono text-xs font-medium text-[#0F2942] tabular-nums mb-3">
+                      Etapa {pillar.number}
+                    </span>
+                    <h3 className="font-display text-lg font-bold text-slate-900 mb-2 leading-snug">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. BEFORE vs AFTER — Modern High-Converting Operational Shift */}
+        <section className="bg-white border-t border-slate-200/80 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+                A mudança na prática
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-slate-900 leading-[1.08]">
+                A diferença entre correr atrás de leads e comandar a negociação.
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Without Method */}
+              <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-8 sm:p-10">
+                <p className="font-mono text-xs text-slate-500 mb-2">Cenário comum</p>
+                <h3 className="font-display text-2xl font-bold text-slate-700 mb-6">
+                  Atuação no improviso
+                </h3>
+                <ul className="space-y-4 text-sm sm:text-[15px] text-slate-600">
+                  {[
+                    'Depende exclusivamente de plantões, portais saturados ou sorte para gerar atendimento.',
+                    'Apresenta imóveis sem roteiro e perde autoridade quando o cliente pede desconto.',
+                    'Trabalha imóveis sem exclusividade e perde meses de esforço para outro corretor.',
+                    'Sente insegurança na hora de conduzir documentação, financiamento e contrato.',
+                  ].map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <Minus className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
+                      <span className="leading-relaxed">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* With Method */}
+              <div className="bg-white border border-[#0F2942]/25 rounded-2xl p-8 sm:p-10 shadow-sm">
+                <p className="font-mono text-xs font-medium text-[#0F2942] mb-2">
+                  Com o Mestre Imobiliário
+                </p>
+                <h3 className="font-display text-2xl font-bold text-slate-900 mb-6">
+                  Operação previsível e consultiva
+                </h3>
+                <ul className="space-y-4 text-sm sm:text-[15px] text-slate-700">
+                  {[
+                    'Rotina clara de prospecção ativa e posicionamento digital que atrai compradores qualificados.',
+                    'Visitas estruturadas com argumentos de valor que convertem em propostas formais.',
+                    'Carteira enxuta com imóveis exclusivos, bem avaliados e alta liquidez.',
+                    'Domínio técnico do financiamento e cartório para fechar com agilidade e gerar indicações.',
+                  ].map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span className="w-5 h-5 rounded-full bg-[#0F2942] text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <Check className="w-3 h-3" />
+                      </span>
+                      <span className="leading-relaxed font-medium text-slate-800">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. MENTOR SECTION — William Balduino */}
+        <section id="mentor" className="bg-slate-50/80 border-t border-slate-200/80 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <div className="lg:col-span-5">
+                <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-lg shadow-slate-900/[0.05]">
+                  {!failedImages['instructor'] ? (
+                    <img
+                      src={instructorPhoto}
+                      alt={texts?.instructorName || 'William Balduino'}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => markImageFailed('instructor')}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-500">
+                      <span className="font-display text-3xl font-bold text-slate-700">WB</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+                  {texts?.instructorTitle || 'Mentor e Especialista Imobiliário'}
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-[-0.03em] text-slate-900 leading-[1.08] mb-6">
+                  Quem conduz sua formação: {texts?.instructorName || 'William Balduino'}
+                </h2>
+                <p className="text-base text-slate-600 leading-relaxed mb-5">
+                  {texts?.instructorBio ||
+                    'Especialista em vendas imobiliárias de médio e alto padrão e formação de corretores. Com mais de uma década de atuação direta em campo, William Balduino consolidou uma metodologia clara para estruturar a prospecção, elevar a qualidade do atendimento e dar previsibilidade ao fechamento de contratos.'}
+                </p>
+                {texts?.instructorBio2 && (
+                  <p className="text-base text-slate-600 leading-relaxed mb-8">
+                    {texts.instructorBio2}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-2 gap-8 pt-8 border-t border-slate-200">
+                  <div>
+                    <p className="font-display text-3xl sm:text-4xl font-bold text-[#0F2942] tabular-nums tracking-tight mb-1">
+                      {texts?.instructorStat1Number || '+10 anos'}
+                    </p>
+                    <p className="text-sm text-slate-600 leading-snug">
+                      {texts?.instructorStat1Label || 'de atuação prática no mercado imobiliário'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-3xl sm:text-4xl font-bold text-[#0F2942] tabular-nums tracking-tight mb-1">
+                      {texts?.instructorStat2Number || '9 módulos'}
+                    </p>
+                    <p className="text-sm text-slate-600 leading-snug">
+                      {texts?.instructorStat2Label || 'do atendimento inicial à assinatura em cartório'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. QUANTIFIED SOCIAL PROOF / TESTIMONIALS */}
+        <section id="depoimentos" className="bg-white border-t border-slate-200/80 py-20 md:py-28">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="max-w-2xl mb-14">
+              <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+                Resultados em campo
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-[-0.03em] text-slate-900 leading-[1.08]">
+                Quem aplica o método muda o padrão das próprias negociações.
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {mockTestimonials.map((t: Testimonial) => (
+                <figure
+                  key={t.id}
+                  className="bg-white border border-slate-200 rounded-2xl p-7 flex flex-col justify-between hover:border-slate-300 transition-colors"
+                >
+                  <div>
+                    {TESTIMONIAL_HIGHLIGHTS[t.id] && (
+                      <p className="font-display text-sm font-bold text-[#0F2942] mb-4">
+                        {TESTIMONIAL_HIGHLIGHTS[t.id]}
+                      </p>
+                    )}
+                    <blockquote className="text-sm sm:text-[15px] text-slate-700 leading-relaxed mb-8">
+                      “{t.content}”
+                    </blockquote>
+                  </div>
+
+                  <figcaption className="flex items-center gap-3.5 pt-5 border-t border-slate-100">
+                    <div
+                      aria-hidden="true"
+                      className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-[#0F2942] shrink-0"
+                    >
+                      {getInitials(t.name)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 truncate">{t.name}</p>
+                      <p className="text-xs text-slate-500 truncate">
+                        {t.profession} · {t.city}
+                      </p>
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. HIGH-CONVERTING OFFER STACK — Navy Focal Anchor on White */}
+        <div id="pre-cadastro" className="scroll-mt-20" />
+        <section id="oferta" className="bg-slate-50/80 border-t border-slate-200/80 py-20 md:py-28">
+          <div className="max-w-5xl mx-auto px-6">
+            <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl shadow-slate-900/[0.06] grid lg:grid-cols-12">
+              {/* Left: Deliverable Stack */}
+              <div className="lg:col-span-7 p-8 sm:p-10 md:p-12 flex flex-col justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+                    Matrícula com liberação imediata
+                  </p>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-slate-900 leading-[1.08] mb-4">
+                    Tudo o que você recebe ao entrar hoje.
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
+                    Acesso completo à plataforma Mestre Imobiliário com aulas organizadas, materiais de apoio e certificado incluso.
+                  </p>
+
+                  <ul className="space-y-3.5 text-sm sm:text-[15px] text-slate-700 mb-8">
+                    {[
+                      '9 módulos completos — da prospecção ativa ao pós-venda',
+                      'Roteiros de qualificação, visita presencial e contorno de objeções',
+                      'Módulo dedicado a certidões, financiamento bancário e cartório',
+                      'Estratégias práticas de marketing imobiliário e parcerias',
+                      'Acesso pelo computador ou celular com progresso salvo',
+                      'Certificado de conclusão liberado automaticamente na plataforma',
+                    ].map((benefit, idx) => (
+                      <li key={idx} className="flex items-start gap-3">
+                        <span className="w-5 h-5 rounded-full bg-slate-100 text-[#0F2942] flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="w-3.5 h-3.5" />
+                        </span>
+                        <span>{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="pt-6 border-t border-slate-200 flex items-start gap-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <ShieldCheck className="w-5 h-5 text-[#0F2942] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-900 font-semibold">Garantia incondicional de 7 dias.</strong>{' '}
+                    Assista às aulas e teste o método na prática. Se não fizer sentido para você, devolvemos 100% do valor.
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: High-Contrast Executive Navy Pricing Block */}
+              <div className="lg:col-span-5 bg-[#0F2942] text-white p-8 sm:p-10 md:p-12 flex flex-col justify-center">
+                <p className="font-mono text-xs text-slate-300 uppercase tracking-wider mb-3">
+                  Acesso completo · Turma atual
+                </p>
+
+                {texts?.priceDe && (
+                  <p className="text-sm text-slate-400 line-through tabular-nums">
+                    {texts.priceDe}
+                  </p>
+                )}
+
+                <div className="flex items-baseline gap-2 mt-1 mb-1">
+                  <span className="text-base font-medium text-slate-300">12x de</span>
+                  <span className="font-display text-4xl sm:text-5xl font-bold text-white tabular-nums tracking-tight">
+                    {texts?.pricePor || 'R$ 29,70'}
+                  </span>
+                </div>
+
+                <p className="text-sm text-slate-300 mb-8 tabular-nums">
+                  {texts?.priceAvista || 'ou R$ 297,00 à vista'}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleCheckout}
+                  className="w-full bg-white hover:bg-slate-100 text-[#0F2942] py-4 px-6 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                >
+                  <span>{texts?.ctaText || 'Garantir minha matrícula'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <div className="mt-6 pt-5 border-t border-white/15 space-y-2 text-xs text-slate-300">
+                  <p className="flex items-center gap-2">
+                    <Lock className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                    <span>Pagamento criptografado via PIX ou cartão</span>
+                  </p>
+                  <p className="text-slate-400">
+                    Liberação imediata no e-mail cadastrado logo após a confirmação.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. CLEAN FAQ ACCORDION */}
+        <section id="faq" className="bg-white border-t border-slate-200/80 py-20 md:py-28">
+          <div className="max-w-3xl mx-auto px-6">
+            <div className="mb-12">
+              <p className="text-sm font-semibold text-[#0F2942] mb-2.5 tracking-tight">
+                Dúvidas frequentes
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-slate-900 leading-[1.08]">
+                Tudo o que você precisa saber antes de começar.
+              </h2>
+            </div>
+
+            <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+              {mockFaqs.map((faq) => {
+                const isOpen = openFaqId === faq.id;
+                return (
+                  <div key={faq.id} className="py-5">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                    >
+                      <span className="text-base font-semibold text-slate-900">{faq.question}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="mt-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed pr-8">
+                        {faq.answer}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Modern Footer */}
+      <footer className="bg-slate-50 border-t border-slate-200 py-14">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="grid md:grid-cols-12 gap-10 pb-10 border-b border-slate-200">
+            <div className="md:col-span-6">
+              <p className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900 mb-3">
+                Mestre Imobiliário
+              </p>
+              <p className="text-sm text-slate-600 max-w-sm leading-relaxed">
+                Formação profissional para corretores de imóveis focada em prospecção estruturada, atendimento consultivo e fechamento seguro.
+              </p>
+            </div>
+
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-semibold text-slate-900 mb-4">Navegação</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600">
+                <li>
+                  <a href="#o-curso" className="hover:text-slate-900 transition-colors">
+                    Módulos do Curso
+                  </a>
+                </li>
+                <li>
+                  <a href="#metodologia" className="hover:text-slate-900 transition-colors">
+                    Metodologia
+                  </a>
+                </li>
+                <li>
+                  <a href="#mentor" className="hover:text-slate-900 transition-colors">
+                    Mentor
+                  </a>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-slate-900 transition-colors">
+                    Área do Aluno
+                  </Link>
+                </li>
               </ul>
             </div>
-            <div>
-              <h4 className="font-bold text-white mb-6">Legal</h4>
-              <ul className="space-y-3 text-zinc-400">
-                <li><a href="#" className="hover:text-blue-500">Termos de Uso</a></li>
-                <li><a href="#" className="hover:text-blue-500">Política de Privacidade</a></li>
-                <li><a href="#" className="hover:text-blue-500">Reembolso</a></li>
+
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-semibold text-slate-900 mb-4">Institucional</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600">
+                <li>
+                  <a href="#faq" className="hover:text-slate-900 transition-colors">
+                    Perguntas Frequentes
+                  </a>
+                </li>
+                <li>
+                  <a href="#oferta" className="hover:text-slate-900 transition-colors">
+                    Garantia de 7 dias
+                  </a>
+                </li>
+                <li>
+                  <Link to="/afiliado/login" className="hover:text-slate-900 transition-colors">
+                    Portal de Parceiros
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
-          <div className="text-center text-zinc-600 text-sm border-t border-zinc-900 pt-8">
+
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <p>&copy; {new Date().getFullYear()} Mestre Imobiliário. Todos os direitos reservados.</p>
+            <p>Formação Online para Corretores de Imóveis</p>
           </div>
         </div>
       </footer>
 
-      {/* Module Modal (Netflix Style) */}
+      {/* Module Detail Modal — Modern Syllabus Preview */}
       {selectedModule && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-          {/* Backdrop */}
-          <div 
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
             onClick={() => setSelectedModule(null)}
-          ></div>
-          
-          {/* Modal Content */}
-          <div className="relative w-full max-w-4xl bg-zinc-950 rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-zinc-800 flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
-            {/* Close Button */}
-            <button 
+          />
+          <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <button
+              type="button"
               onClick={() => setSelectedModule(null)}
-              className="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 hover:bg-black text-white rounded-full flex items-center justify-center backdrop-blur-md transition-colors border border-zinc-700"
+              aria-label="Fechar detalhes do módulo"
+              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-700 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
-            
-            {/* Cover Area */}
-            <div className="relative w-full shrink-0 h-64 sm:h-96 bg-zinc-900">
-               <img 
-                 src={optimizeImgUrl(getModuleCover(selectedModule, (selectedModule.order || 1) - 1), 960, 80)} 
-                 alt={selectedModule.title}
-                 loading="lazy"
-                 decoding="async"
-                 className="w-full h-full object-cover"
-               />
-               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
-               
-               <div className="absolute bottom-0 left-0 p-6 sm:p-10 w-full">
-                  <span className="text-blue-500 font-mono font-bold text-xl sm:text-2xl drop-shadow-md mb-2 block">
-                    Módulo {(selectedModule.order || 1).toString().padStart(2, '0')}
-                  </span>
-                  <h3 className="text-3xl sm:text-5xl font-serif font-bold text-white drop-shadow-lg leading-tight max-w-2xl">
-                    {selectedModule.title}
-                  </h3>
-               </div>
+
+            <div className="aspect-[16/9] w-full bg-slate-100 border-b border-slate-200 shrink-0 overflow-hidden relative">
+              <img
+                src={getModuleCover(selectedModule, (selectedModule.order || 1) - 1)}
+                alt={selectedModule.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-6 right-6 text-white">
+                <p className="font-mono text-xs text-white/80 tabular-nums mb-1">
+                  Módulo {(selectedModule.order || 1).toString().padStart(2, '0')} · Acesso imediato
+                </p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
+                  {selectedModule.title.includes('—')
+                    ? selectedModule.title.split('—').slice(1).join('—').trim()
+                    : selectedModule.title}
+                </h3>
+              </div>
             </div>
-            
-            {/* Content Area */}
-            <div className="p-6 sm:p-10 overflow-y-auto bg-zinc-950">
-              <div className="flex flex-col sm:flex-row gap-8">
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-6">
-                    <span className="text-green-500 font-bold">100% Prático</span>
-                    <span className="text-zinc-400">Acesso Imediato</span>
-                    <span className="border border-zinc-700 text-zinc-300 px-2 py-0.5 rounded text-xs font-bold">HD</span>
-                  </div>
-                  <p className="text-zinc-300 text-lg leading-relaxed">
-                    {selectedModule.description}
+
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                {selectedModule.description}
+              </p>
+
+              {selectedModuleLessons.length > 0 && (
+                <div>
+                  <p className="font-mono text-xs text-slate-500 uppercase tracking-wider mb-3">
+                    Aulas incluídas neste módulo
                   </p>
+                  <ul className="divide-y divide-slate-100 border-t border-b border-slate-200">
+                    {selectedModuleLessons.map((lesson, idx) => (
+                      <li
+                        key={lesson.id}
+                        className="py-3 flex items-center justify-between gap-4 text-sm"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-xs text-slate-400 tabular-nums shrink-0">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="text-slate-800 font-medium truncate">
+                            {lesson.title}
+                          </span>
+                        </div>
+                        {lesson.durationMinutes && (
+                          <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-500 tabular-nums shrink-0">
+                            <Clock className="w-3 h-3" />
+                            {lesson.durationMinutes} min
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="sm:w-1/3 flex flex-col gap-4 shrink-0">
-                  <button 
-                    onClick={handleCheckout}
-                    className="w-full bg-blue-500 hover:bg-blue-600 text-zinc-950 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors shadow-lg hover:-translate-y-1"
-                  >
-                    <Play className="w-5 h-5 shrink-0" fill="currentColor" />
-                    <span>Garantir Acesso</span>
-                  </button>
-                  <p className="text-xs text-center text-zinc-500">
-                    Clique no botão acima para ir direto para as opções de matrícula.
-                  </p>
-                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <p className="text-xs text-slate-500">
+                  Incluído na matrícula completa com garantia de 7 dias.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCheckout}
+                  className="w-full sm:w-auto bg-[#0F2942] hover:bg-[#173B5E] text-white px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Garantir minha matrícula</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      <AsaasCheckoutModal 
-        isOpen={isCheckoutOpen} 
-        onClose={() => setIsCheckoutOpen(false)} 
+      <AsaasCheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
         texts={texts}
       />
-
-
     </div>
   );
 }
