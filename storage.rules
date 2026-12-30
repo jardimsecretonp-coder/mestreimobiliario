@@ -1,36 +1,31 @@
 rules_version = '2';
-
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
 service firebase.storage {
   match /b/{bucket}/o {
-    function isSignedIn() { return request.auth != null; }
-    function isAdmin() { 
-      return isSignedIn() && 
-      (request.auth.token.email == 'jardimsecretonp@gmail.com');
-    }
-
-    match /lessons/{allPaths=**} {
-      allow read: if true;
-      allow write: if true;
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'jardimsecretonp@gmail.com';
     }
 
     match /images/{allPaths=**} {
       allow read: if true;
-      allow write: if true;
+      allow create, update: if isAdmin()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin();
     }
 
     match /videos/{allPaths=**} {
       allow read: if true;
-      allow write: if true;
+      allow create, update: if isAdmin()
+        && request.resource.size < 200 * 1024 * 1024;
+      allow delete: if isAdmin();
     }
 
-    match /products/{allPaths=**} {
+    match /lessons/{allPaths=**} {
       allow read: if true;
-      allow write: if true;
+      allow write: if isAdmin();
     }
-    
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

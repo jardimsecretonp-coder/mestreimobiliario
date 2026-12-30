@@ -18,6 +18,7 @@ import {
 } from '../../services/courseStore';
 import { mockModules } from '../../data/mock';
 import { uploadLandingImage, uploadLessonMedia } from '../../lib/uploadService';
+import { auth, loginWithGoogle } from '../../lib/firebase';
 import {
   Save,
   CheckCircle2,
@@ -29,6 +30,7 @@ import {
   RotateCcw,
   Trash2,
   ExternalLink,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface FeedbackState {
@@ -54,6 +56,12 @@ export default function LandingPageAdmin() {
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+  const [firebaseEmail, setFirebaseEmail] = useState<string | null>(
+    () => auth?.currentUser?.email?.toLowerCase() || null
+  );
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
+
+  const isFirebaseAdmin = firebaseEmail === 'jardimsecretonp@gmail.com';
 
   const heroImageInput = useRef<HTMLInputElement>(null);
   const bgVideoInput = useRef<HTMLInputElement>(null);
@@ -66,6 +74,10 @@ export default function LandingPageAdmin() {
   const moduleFileInputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
+    const unsubAuth = auth.onAuthStateChanged((u: any) => {
+      setFirebaseEmail(u?.email ? String(u.email).toLowerCase().trim() : null);
+    });
+
     fetchTexts()
       .then((fresh) => {
         if (fresh) setTexts(fresh);
@@ -83,10 +95,38 @@ export default function LandingPageAdmin() {
     syncWithFirestore();
 
     return () => {
+      if (typeof unsubAuth === 'function') unsubAuth();
       unsubTexts();
       unsubCourse();
     };
   }, []);
+
+  const handleConnectGoogle = async () => {
+    setConnectingGoogle(true);
+    try {
+      const res = await loginWithGoogle();
+      const signedEmail = res?.user?.email?.toLowerCase().trim() || null;
+      if (signedEmail === 'jardimsecretonp@gmail.com') {
+        setFirebaseEmail(signedEmail);
+        showFeedback({
+          type: 'success',
+          message: 'Conta Google conectada ao Firebase! Agora as fotos enviadas vão direto para o Firebase Storage.',
+        });
+      } else if (signedEmail) {
+        showFeedback({
+          type: 'warning',
+          message: `Você conectou com ${signedEmail}. Para gravar no Firebase Storage, conecte com jardimsecretonp@gmail.com.`,
+        });
+      }
+    } catch (err: any) {
+      showFeedback({
+        type: 'error',
+        message: 'Não foi possível abrir o login do Google (verifique se o navegador bloqueou o pop-up ou abra o app em uma nova aba).',
+      });
+    } finally {
+      setConnectingGoogle(false);
+    }
+  };
 
   const showFeedback = (next: FeedbackState, durationMs = 7000) => {
     setFeedback(next);
@@ -106,10 +146,13 @@ export default function LandingPageAdmin() {
     try {
       await saveTexts(nextTexts);
       if (storageWarning) {
+        const hint = !isFirebaseAdmin
+          ? 'Clique em "Conectar conta Google" acima (com jardimsecretonp@gmail.com) para que as próximas fotos sejam gravadas direto no Firebase Storage.'
+          : `Detalhe do Firebase Storage: ${storageWarning}`;
         showFeedback(
           {
             type: 'warning',
-            message: `${successMsg} A imagem foi salva no servidor local porque o Firebase Storage recusou o envio (${storageWarning}). Para aparecer na pasta Storage do Firebase, ative o Storage e publique as regras no Firebase Console.`,
+            message: `${successMsg} (Salva temporariamente no servidor local porque o Firebase Storage exige sua conta Google conectada.) ${hint}`,
           },
           12000
         );
@@ -399,6 +442,32 @@ export default function LandingPageAdmin() {
           </button>
         </div>
       </div>
+
+      {/* Prompt de conexão Google quando logado apenas via e-mail/senha local */}
+      {!isFirebaseAdmin && (
+        <div className="mb-6 p-4 sm:p-5 rounded-2xl border border-[#0F2942]/20 bg-[#0F2942]/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#0F2942] shrink-0 mt-0.5" />
+            <div className="text-sm text-slate-700 leading-relaxed">
+              <p className="font-semibold text-slate-900">
+                Conecte sua conta Google para enviar fotos direto ao Firebase Storage
+              </p>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Como você entrou usando a senha local, clique ao lado para autenticar <strong>jardimsecretonp@gmail.com</strong> no Firebase antes de subir suas fotos.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleConnectGoogle}
+            disabled={connectingGoogle}
+            className="inline-flex items-center justify-center gap-2 bg-[#0F2942] hover:bg-[#173B5E] text-white px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 shrink-0 cursor-pointer whitespace-nowrap"
+          >
+            {connectingGoogle ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+            {connectingGoogle ? 'Conectando...' : 'Conectar conta Google'}
+          </button>
+        </div>
+      )}
 
       {/* Actionable Feedback Banner */}
       {feedback && (
